@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚽ 축구 시뮬레이터</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@300;400;500;700&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pitch: #2d5a1b;
+    --accent: #00e676;
+    --yellow-card: #ffd600;
+    --red-card: #e53935;
+    --corner: #29b6f6;
+    --freekick: #ce93d8;
+  }
+  [data-theme="dark"] {
+    --bg: #0a0e17; --bg2: #111827; --bg3: #1a2235;
+    --border: rgba(255,255,255,0.08); --text: #f0f4ff;
+    --text2: #8899bb; --card: #151e30; --shadow: rgba(0,0,0,0.6);
+    --toggle-bg: #1e2d4a;
+  }
+  [data-theme="light"] {
+    --bg: #f0f4f8; --bg2: #ffffff; --bg3: #e8eef6;
+    --border: rgba(0,0,0,0.1); --text: #0d1526;
+    --text2: #556080; --card: #ffffff; --shadow: rgba(0,0,0,0.12);
+    --toggle-bg: #dce6f5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; transition: background .3s, color .3s; }
+
+  /* HEADER */
+  header { display:flex; align-items:center; justify-content:space-between; padding:16px 32px; background:var(--bg2); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:100; backdrop-filter:blur(12px); }
+  .logo { font-family:'Bebas Neue',cursive; font-size:26px; letter-spacing:3px; color:var(--accent); text-shadow:0 0 20px rgba(0,230,118,.4); }
+  .header-controls { display:flex; align-items:center; gap:16px; }
+  .toggle-wrap { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text2); cursor:pointer; user-select:none; }
+  .toggle-track { width:44px; height:24px; background:var(--toggle-bg); border-radius:12px; position:relative; transition:background .3s; border:1px solid var(--border); }
+  .toggle-track.on { background:var(--accent); }
+  .toggle-thumb { position:absolute; top:3px; left:3px; width:16px; height:16px; background:white; border-radius:50%; transition:transform .3s; box-shadow:0 2px 4px rgba(0,0,0,.3); }
+  .toggle-track.on .toggle-thumb { transform:translateX(20px); }
+  .theme-btn { background:var(--bg3); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:6px 14px; cursor:pointer; font-size:13px; font-family:'Noto Sans KR',sans-serif; transition:all .2s; }
+  .theme-btn:hover { background:var(--accent); color:#000; border-color:var(--accent); }
+
+  /* LAYOUT */
+  main { max-width:1240px; margin:0 auto; padding:28px 20px; display:grid; grid-template-columns:370px 1fr; gap:24px; }
+  @media(max-width:960px){ main{ grid-template-columns:1fr; } }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; box-shadow:0 4px 24px var(--shadow); }
+  .panel-title { font-family:'Oswald',sans-serif; font-size:13px; letter-spacing:2px; text-transform:uppercase; color:var(--text2); margin-bottom:18px; display:flex; align-items:center; gap:8px; }
+  .panel-title::before { content:''; width:3px; height:13px; background:var(--accent); border-radius:2px; }
+
+  /* TEAM IDENTITY */
+  .team-identity { display:flex; align-items:flex-start; gap:14px; margin-bottom:14px; }
+
+  /* Badge */
+  .badge-upload { position:relative; flex-shrink:0; width:68px; height:68px; cursor:pointer; }
+  .badge-upload input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; z-index:2; width:100%; height:100%; }
+  .badge-placeholder { width:68px; height:68px; border-radius:12px; border:2px dashed var(--border); background:var(--bg3); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; transition:border-color .2s, background .2s; overflow:hidden; position:relative; }
+  .badge-upload:hover .badge-placeholder { border-color:var(--accent); background:rgba(0,230,118,.05); }
+  .badge-placeholder img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; border-radius:10px; padding:4px; }
+  .badge-placeholder .bi { font-size:22px; opacity:.35; }
+  .badge-placeholder .bh { font-size:9px; color:var(--text2); text-align:center; line-height:1.3; opacity:.7; }
+  .badge-placeholder.has-img .bi,
+  .badge-placeholder.has-img .bh { display:none; }
+  /* Remove overlay */
+  .badge-remove { position:absolute; top:-6px; right:-6px; width:18px; height:18px; background:#e53935; border:none; border-radius:50%; color:#fff; font-size:11px; cursor:pointer; display:none; align-items:center; justify-content:center; z-index:5; line-height:1; }
+  .badge-upload:hover .badge-remove { display:flex; }
+
+  /* Team meta */
+  .team-meta { flex:1; min-width:0; }
+  .team-name-input { font-family:'Oswald',sans-serif; font-size:17px; font-weight:600; background:none; border:none; color:var(--text); width:100%; outline:none; border-bottom:1px solid var(--border); padding-bottom:3px; margin-bottom:10px; transition:border-color .2s; display:block; }
+  .team-name-input:focus { border-bottom-color:var(--accent); }
+
+  .color-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .color-label { font-size:11px; color:var(--text2); }
+  .color-chip-wrap { position:relative; width:28px; height:28px; }
+  .color-chip { width:28px; height:28px; border-radius:8px; border:2px solid rgba(255,255,255,.15); cursor:pointer; display:block; transition:transform .2s, box-shadow .2s; }
+  .color-chip:hover { transform:scale(1.15); box-shadow:0 0 0 3px rgba(255,255,255,.12); }
+  .color-chip-wrap input[type=color] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; border:none; padding:0; }
+
+  /* Stats */
+  .stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .stat-item label { display:block; font-size:11px; color:var(--text2); margin-bottom:4px; letter-spacing:.5px; }
+  .stat-item input[type=range] { width:100%; appearance:none; height:4px; background:var(--bg3); border-radius:2px; outline:none; cursor:pointer; }
+  .stat-item input[type=range]::-webkit-slider-thumb { appearance:none; width:14px; height:14px; border-radius:50%; cursor:pointer; }
+  .stat-val {
+    font-family:'Oswald',sans-serif; font-size:13px; color:var(--accent); float:right;
+    cursor:pointer; border-bottom:1px dashed transparent; transition:border-color .2s;
+    min-width:20px; display:inline-block; text-align:right;
+  }
+  .stat-val:hover { border-bottom-color:var(--accent); }
+  .stat-val-input {
+    font-family:'Oswald',sans-serif; font-size:13px; color:var(--accent);
+    background:none; border:none; border-bottom:1px solid var(--accent);
+    outline:none; width:28px; text-align:right; float:right; padding:0;
+  }
+  /* Match stat highlight */
+  .stat-hl { font-weight:800; }
+  .stat-hl-up::after { content:' ▲'; font-size:8px; opacity:.75; }
+  .stat-hl-down::after { content:' ▼'; font-size:8px; opacity:.75; }
+  .divider { height:1px; background:var(--border); margin:18px 0; }
+
+  /* ET/PK toggle row */
+  .etpk-row {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 14px; border-radius:10px;
+    background:var(--bg3); border:1px solid var(--border);
+    margin-bottom:14px; transition:border-color .3s, background .3s;
+  }
+  .etpk-row.active { border-color:rgba(255,165,0,.4); background:rgba(255,140,0,.06); }
+  .etpk-label { display:flex; flex-direction:column; gap:2px; }
+  .etpk-title { font-family:'Oswald',sans-serif; font-size:13px; letter-spacing:.5px; color:var(--text); }
+  .etpk-sub { font-size:10px; color:var(--text2); }
+  .etpk-toggle-track { width:40px; height:22px; background:var(--toggle-bg); border-radius:11px; position:relative; cursor:pointer; transition:background .3s; border:1px solid var(--border); flex-shrink:0; }
+  .etpk-toggle-track.on { background:#ff8c00; }
+  .etpk-toggle-track .toggle-thumb { position:absolute; top:3px; left:3px; width:14px; height:14px; background:white; border-radius:50%; transition:transform .3s; box-shadow:0 2px 4px rgba(0,0,0,.3); }
+  .etpk-toggle-track.on .toggle-thumb { transform:translateX(18px); }
+
+  /* PK section in scoreboard */
+  .pk-section { margin-top:16px; padding-top:14px; border-top:1px solid var(--border); }
+  .pk-title { text-align:center; font-family:'Oswald',sans-serif; font-size:11px; letter-spacing:2px; color:var(--text2); margin-bottom:10px; }
+  .pk-grid { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; }
+  .pk-dots { display:flex; gap:5px; justify-content:flex-end; }
+  .pk-dots.side-b { justify-content:flex-start; }
+  .pk-dot { width:22px; height:22px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:11px; transition:all .3s; }
+  .pk-dot.scored { border-color:var(--accent); background:rgba(0,230,118,.15); }
+  .pk-dot.missed { border-color:var(--red-card); background:rgba(229,57,53,.15); }
+  .pk-dot.pending { opacity:.3; }
+  .pk-score-display { font-family:'Bebas Neue',cursive; font-size:36px; text-align:center; display:flex; align-items:center; gap:6px; }
+
+  /* ET/PK timeline markers */
+  .etmarker { text-align:center; font-family:'Oswald',sans-serif; font-size:10px; letter-spacing:2px; color:#ff8c00; padding:6px 0; border-bottom:1px solid var(--border); border-top:1px solid var(--border); background:rgba(255,140,0,.06); margin:3px 0; }
+  .pkmarker { text-align:center; font-family:'Oswald',sans-serif; font-size:10px; letter-spacing:2px; color:#ffd600; padding:6px 0; border-bottom:1px solid var(--border); border-top:1px solid var(--border); background:rgba(255,214,0,.06); margin:3px 0; }
+
+  /* Sim btn */
+  .sim-btn { width:100%; padding:13px; background:linear-gradient(135deg,var(--accent),#00c853); color:#000; font-family:'Oswald',sans-serif; font-size:17px; font-weight:700; letter-spacing:2px; border:none; border-radius:10px; cursor:pointer; transition:all .2s; position:relative; overflow:hidden; }
+  .sim-btn:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(0,230,118,.4); }
+  .sim-btn:active { transform:translateY(0); }
+  .sim-btn.loading { background:var(--bg3); color:var(--text2); cursor:not-allowed; }
+  .sim-btn.loading::after { content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent); animation:shimmer 1s infinite; }
+  @keyframes shimmer { to{ left:100%; } }
+
+  /* RIGHT */
+  .right-col { display:flex; flex-direction:column; gap:20px; }
+
+  /* SCOREBOARD */
+  .scoreboard { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:24px 28px; box-shadow:0 4px 24px var(--shadow); position:relative; overflow:hidden; }
+  .sb-banner { position:absolute; top:0; left:0; right:0; height:4px; display:flex; }
+  .sb-banner-a,.sb-banner-b { flex:1; transition:background .4s; }
+  .match-status { text-align:center; font-size:11px; letter-spacing:2px; color:var(--text2); text-transform:uppercase; margin-bottom:16px; font-family:'Oswald',sans-serif; }
+  .score-row { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:16px; }
+  .team-display { text-align:center; }
+  .badge-sb { width:58px; height:58px; border-radius:10px; margin:0 auto 8px; display:flex; align-items:center; justify-content:center; font-size:30px; background:var(--bg3); transition:background .3s; }
+  .badge-sb img { width:100%; height:100%; object-fit:contain; border-radius:8px; padding:3px; }
+  .team-display .tname { font-family:'Oswald',sans-serif; font-size:17px; font-weight:600; margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition:color .3s; }
+  .score-display { display:flex; align-items:center; gap:10px; font-family:'Bebas Neue',cursive; font-size:68px; line-height:1; }
+  .score-num { min-width:48px; text-align:center; transition:color .3s; }
+  .score-sep { color:var(--text2); font-size:44px; }
+  .possession-bar { display:flex; height:4px; border-radius:2px; overflow:hidden; margin-top:16px; }
+  .poss-a,.poss-b { transition:width 1s ease, background .4s; }
+  .poss-label { display:flex; justify-content:space-between; font-size:11px; color:var(--text2); margin-top:5px; }
+  .match-stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:16px; padding-top:16px; border-top:1px solid var(--border); }
+  .stat-row2 { display:flex; flex-direction:column; align-items:center; gap:5px; }
+  .stat-row2 .slabel { font-size:10px; color:var(--text2); text-transform:uppercase; letter-spacing:1px; }
+  .stat-row2 .bwrap { width:100%; display:flex; align-items:center; gap:4px; font-family:'Oswald',sans-serif; font-size:13px; }
+  .mini-bar { flex:1; height:6px; background:var(--bg3); border-radius:3px; overflow:hidden; position:relative; }
+  .mba { position:absolute; right:0; top:0; height:100%; transition:width 1s ease, background .4s; border-radius:3px; }
+  .mbb { position:absolute; left:0; top:0; height:100%; transition:width 1s ease, background .4s; border-radius:3px; }
+
+  /* TIMELINE */
+  .timeline-section { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; box-shadow:0 4px 24px var(--shadow); }
+  .tl-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+  .pitch-timeline { position:relative; height:84px; background:var(--pitch); border-radius:8px; margin-bottom:4px; overflow:visible; border:1px solid rgba(255,255,255,.1); }
+  .pitch-timeline::before { content:''; position:absolute; left:50%; top:0; bottom:0; width:1px; background:rgba(255,255,255,.25); }
+  .pitch-timeline::after { content:''; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:36px; height:36px; border:1px solid rgba(255,255,255,.2); border-radius:50%; }
+  .pitch-badge-img { position:absolute; top:50%; transform:translateY(-50%); width:34px; height:34px; object-fit:contain; border-radius:6px; z-index:2; }
+  .pitch-badge-img.side-a { left:8px; }
+  .pitch-badge-img.side-b { right:8px; }
+  .plabel { position:absolute; top:50%; transform:translateY(-50%); font-family:'Oswald',sans-serif; font-size:11px; letter-spacing:1px; opacity:.7; transition:opacity .3s; }
+  .plabel-a { left:10px; }
+  .plabel-b { right:10px; }
+  .event-dot { position:absolute; transform:translateX(-50%); cursor:pointer; transition:transform .2s; z-index:10; }
+  .event-dot:hover { transform:translateX(-50%) scale(1.3); }
+  .event-dot .di { width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:8px; box-shadow:0 2px 8px rgba(0,0,0,.4); }
+  .event-dot.team-a { top:8px; }
+  .event-dot.team-b { bottom:8px; }
+  .event-dot .etip { position:absolute; background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:6px 10px; white-space:nowrap; font-size:11px; pointer-events:none; opacity:0; transition:opacity .2s; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%); z-index:100; box-shadow:0 4px 12px var(--shadow); }
+  .event-dot:hover .etip { opacity:1; }
+  .tl-list { margin-top:14px; display:flex; flex-direction:column; max-height:340px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+  .tl-item { display:grid; grid-template-columns:44px 1fr 44px; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); animation:fadeIn .3s ease forwards; opacity:0; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+  .tl-item .tmin { font-family:'Oswald',sans-serif; font-size:13px; color:var(--text2); text-align:center; }
+  .tl-item .econt { display:flex; align-items:center; gap:8px; padding:0 10px; }
+  .tl-item .eicon { font-size:15px; flex-shrink:0; }
+  .tl-item .edesc { font-size:13px; line-height:1.4; }
+  .tl-item .edesc .eplayer { font-weight:600; }
+  .tl-item .edesc .edet { color:var(--text2); font-size:11px; }
+  .tl-item.side-b .econt { flex-direction:row-reverse; text-align:right; }
+  .htmarker { text-align:center; font-family:'Oswald',sans-serif; font-size:11px; letter-spacing:2px; color:var(--text2); padding:7px 0; border-bottom:1px solid var(--border); border-top:1px solid var(--border); background:var(--bg3); margin:3px 0; }
+  .empty-state { text-align:center; padding:50px 20px; color:var(--text2); }
+  .empty-state .icon { font-size:56px; margin-bottom:14px; opacity:.35; }
+  .empty-state h3 { font-family:'Oswald',sans-serif; font-size:18px; margin-bottom:6px; color:var(--text); opacity:.45; }
+  .empty-state p { font-size:13px; opacity:.6; }
+  .legend { display:flex; gap:10px; flex-wrap:wrap; font-size:11px; color:var(--text2); }
+  .legend-item { display:flex; align-items:center; gap:4px; }
+  .ldot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚽ MATCH SIM</div>
+  <div class="header-controls">
+    <div class="toggle-wrap" onclick="toggleDetail()">
+      <div class="toggle-track" id="detailToggle"><div class="toggle-thumb"></div></div>
+      <span>전체</span>
+    </div>
+    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">☀️ 라이트</button>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT -->
+  <div>
+    <div class="panel">
+      <div class="panel-title">팀 설정</div>
+
+      <!-- TEAM A -->
+      <div class="team-identity">
+        <div style="position:relative">
+          <div class="badge-upload" title="구단 엠블럼 클릭하여 업로드">
+            <input type="file" accept="image/*" id="fileA" onchange="loadBadge(this,'a')">
+            <div class="badge-placeholder" id="badgeBoxA">
+              <span class="bi">🛡️</span>
+              <span class="bh">엠블럼<br>업로드</span>
+            </div>
+          </div>
+          <button class="badge-remove" id="removeA" onclick="removeBadge('a')" title="제거">✕</button>
+        </div>
+        <div class="team-meta">
+          <input class="team-name-input" id="teamAName" value="FC 서울" placeholder="홈 팀 이름">
+          <div class="color-row">
+            <span class="color-label">주 색상</span>
+            <div class="color-chip-wrap">
+              <div class="color-chip" id="chipA1" style="background:#4fc3f7"></div>
+              <input type="color" value="#4fc3f7" id="colorA1" oninput="setColor('a','p',this.value)">
+            </div>
+            <span class="color-label">보조</span>
+            <div class="color-chip-wrap">
+              <div class="color-chip" id="chipA2" style="background:#1976d2"></div>
+              <input type="color" value="#1976d2" id="colorA2" oninput="setColor('a','s',this.value)">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="stats-grid" id="gridA">
+        <div class="stat-item"><label>공격력 <span class="stat-val" id="vAtk" onclick="makeEditable(this,'rAtk')" title="클릭하여 편집">75</span></label><input type="range" min="0" max="99" value="75" oninput="syncStat('vAtk',this.value)" id="rAtk"></div>
+        <div class="stat-item"><label>수비력 <span class="stat-val" id="vDef" onclick="makeEditable(this,'rDef')" title="클릭하여 편집">70</span></label><input type="range" min="0" max="99" value="70" oninput="syncStat('vDef',this.value)" id="rDef"></div>
+        <div class="stat-item"><label>중원 <span class="stat-val" id="vMid" onclick="makeEditable(this,'rMid')" title="클릭하여 편집">72</span></label><input type="range" min="0" max="99" value="72" oninput="syncStat('vMid',this.value)" id="rMid"></div>
+        <div class="stat-item"><label>속도 <span class="stat-val" id="vSpd" onclick="makeEditable(this,'rSpd')" title="클릭하여 편집">68</span></label><input type="range" min="0" max="99" value="68" oninput="syncStat('vSpd',this.value)" id="rSpd"></div>
+        <div class="stat-item"><label>피지컬 <span class="stat-val" id="vPhy" onclick="makeEditable(this,'rPhy')" title="클릭하여 편집">74</span></label><input type="range" min="0" max="99" value="74" oninput="syncStat('vPhy',this.value)" id="rPhy"></div>
+        <div class="stat-item"><label>슈팅 <span class="stat-val" id="vSht" onclick="makeEditable(this,'rSht')" title="클릭하여 편집">73</span></label><input type="range" min="0" max="99" value="73" oninput="syncStat('vSht',this.value)" id="rSht"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- TEAM B -->
+      <div class="team-identity">
+        <div style="position:relative">
+          <div class="badge-upload" title="구단 엠블럼 클릭하여 업로드">
+            <input type="file" accept="image/*" id="fileB" onchange="loadBadge(this,'b')">
+            <div class="badge-placeholder" id="badgeBoxB">
+              <span class="bi">🛡️</span>
+              <span class="bh">엠블럼<br>업로드</span>
+            </div>
+          </div>
+          <button class="badge-remove" id="removeB" onclick="removeBadge('b')" title="제거">✕</button>
+        </div>
+        <div class="team-meta">
+          <input class="team-name-input" id="teamBName" value="전북 현대" placeholder="원정 팀 이름">
+          <div class="color-row">
+            <span class="color-label">주 색상</span>
+            <div class="color-chip-wrap">
+              <div class="color-chip" id="chipB1" style="background:#ef9a9a"></div>
+              <input type="color" value="#ef9a9a" id="colorB1" oninput="setColor('b','p',this.value)">
+            </div>
+            <span class="color-label">보조</span>
+            <div class="color-chip-wrap">
+              <div class="color-chip" id="chipB2" style="background:#c62828"></div>
+              <input type="color" value="#c62828" id="colorB2" oninput="setColor('b','s',this.value)">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="stats-grid" id="gridB">
+        <div class="stat-item"><label>공격력 <span class="stat-val" id="vBAtk" onclick="makeEditable(this,'rBAtk')" title="클릭하여 편집">78</span></label><input type="range" min="0" max="99" value="78" oninput="syncStat('vBAtk',this.value)" id="rBAtk"></div>
+        <div class="stat-item"><label>수비력 <span class="stat-val" id="vBDef" onclick="makeEditable(this,'rBDef')" title="클릭하여 편집">76</span></label><input type="range" min="0" max="99" value="76" oninput="syncStat('vBDef',this.value)" id="rBDef"></div>
+        <div class="stat-item"><label>중원 <span class="stat-val" id="vBMid" onclick="makeEditable(this,'rBMid')" title="클릭하여 편집">75</span></label><input type="range" min="0" max="99" value="75" oninput="syncStat('vBMid',this.value)" id="rBMid"></div>
+        <div class="stat-item"><label>속도 <span class="stat-val" id="vBSpd" onclick="makeEditable(this,'rBSpd')" title="클릭하여 편집">77</span></label><input type="range" min="0" max="99" value="77" oninput="syncStat('vBSpd',this.value)" id="rBSpd"></div>
+        <div class="stat-item"><label>피지컬 <span class="stat-val" id="vBPhy" onclick="makeEditable(this,'rBPhy')" title="클릭하여 편집">72</span></label><input type="range" min="0" max="99" value="72" oninput="syncStat('vBPhy',this.value)" id="rBPhy"></div>
+        <div class="stat-item"><label>슈팅 <span class="stat-val" id="vBSht" onclick="makeEditable(this,'rBSht')" title="클릭하여 편집">76</span></label><input type="range" min="0" max="99" value="76" oninput="syncStat('vBSht',this.value)" id="rBSht"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- ET/PK TOGGLE -->
+      <div class="etpk-row" id="etpkRow" onclick="toggleETPK()">
+        <div class="etpk-label">
+          <div class="etpk-title">⏱️ 연장전 &amp; PK 활성화</div>
+          <div class="etpk-sub">무승부 시 연장전(30분) → PK 진행</div>
+        </div>
+        <div class="etpk-toggle-track" id="etpkTrack"><div class="toggle-thumb"></div></div>
+      </div>
+
+      <button class="sim-btn" id="simBtn" onclick="runSimulation()">⚽ 경기 시뮬레이션</button>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-col">
+    <div class="scoreboard">
+      <div class="sb-banner"><div class="sb-banner-a" id="bannerA" style="background:#4fc3f7"></div><div class="sb-banner-b" id="bannerB" style="background:#ef9a9a"></div></div>
+      <div class="match-status" id="matchStatus">대기 중</div>
+      <div class="score-row">
+        <div class="team-display">
+          <div class="badge-sb" id="sbBadgeA">🛡️</div>
+          <div class="tname" id="sbNameA" style="color:#4fc3f7">FC 서울</div>
+        </div>
+        <div class="score-display">
+          <div class="score-num" id="scoreA" style="color:#4fc3f7">-</div>
+          <div class="score-sep">:</div>
+          <div class="score-num" id="scoreB" style="color:#ef9a9a">-</div>
+        </div>
+        <div class="team-display">
+          <div class="badge-sb" id="sbBadgeB">🛡️</div>
+          <div class="tname" id="sbNameB" style="color:#ef9a9a">전북 현대</div>
+        </div>
+      </div>
+      <div class="possession-bar">
+        <div class="poss-a" id="possA" style="width:50%;background:#4fc3f7"></div>
+        <div class="poss-b" id="possB" style="width:50%;background:#ef9a9a"></div>
+      </div>
+      <div class="poss-label">
+        <span id="possLabelA">점유율 -</span><span>점유율</span><span id="possLabelB">-</span>
+      </div>
+      <div class="match-stats" id="matchStatsBox">
+        <!-- rows injected by JS -->
+      </div>
+      <div id="pkSection" style="display:none"></div>
+    </div>
+
+    <div class="timeline-section">
+      <div class="tl-header">
+        <div class="panel-title" style="margin-bottom:0">경기 타임라인</div>
+        <div class="legend">
+          <div class="legend-item"><div class="ldot" style="background:#fff"></div>골</div>
+          <div class="legend-item"><div class="ldot" style="background:var(--yellow-card)"></div>옐로</div>
+          <div class="legend-item"><div class="ldot" style="background:var(--red-card)"></div>레드</div>
+          <div class="legend-item"><div class="ldot" style="background:var(--freekick)"></div>프리킥</div>
+          <div class="legend-item"><div class="ldot" style="background:var(--corner)"></div>코너</div>
+        </div>
+      </div>
+      <div class="pitch-timeline" id="pitchTimeline">
+        <div class="plabel plabel-a" id="ptLA" style="color:#4fc3f7">FCN</div>
+        <div class="plabel plabel-b" id="ptLB" style="color:#ef9a9a">JNB</div>
+      </div>
+      <div id="timelineList">
+        <div class="empty-state">
+          <div class="icon">🏟️</div>
+          <h3>경기 시작 전</h3>
+          <p>팀 능력치를 설정하고<br>시뮬레이션을 실행하세요</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ── State ──
+let showDetail = false;
+let useETPK = false;
+let simResult = null;
+const TC = { a:{p:'#4fc3f7',s:'#1976d2'}, b:{p:'#ef9a9a',s:'#c62828'} };
+const TB = { a:null, b:null };
+
+function toggleETPK() {
+  useETPK = !useETPK;
+  document.getElementById('etpkTrack').classList.toggle('on', useETPK);
+  document.getElementById('etpkRow').classList.toggle('active', useETPK);
+}
+
+// ── Stat value sync: keeps span text and range slider in sync ──
+function syncStat(spanId, val) {
+  val = Math.max(0, Math.min(99, parseInt(val) || 0));
+  const span = document.getElementById(spanId);
+  if (span) span.textContent = val;
+  // find the associated range by convention: spanId like 'vAtk' → 'rAtk'
+  const rangeId = 'r' + spanId.replace(/^v/, '');
+  const range = document.getElementById(rangeId);
+  if (range) range.value = val;
+}
+
+// ── Click-to-edit stat number ──
+function makeEditable(span, rangeId) {
+  if (span.querySelector('input')) return; // already editing
+  const current = parseInt(span.textContent) || 0;
+  const inp = document.createElement('input');
+  inp.type = 'number'; inp.min = 0; inp.max = 99;
+  inp.value = current;
+  inp.className = 'stat-val-input';
+
+  function commit() {
+    let v = Math.max(0, Math.min(99, parseInt(inp.value) || 0));
+    span.textContent = v;
+    const range = document.getElementById(rangeId);
+    if (range) range.value = v;
+    span.style.display = '';
+    if (inp.parentNode) inp.remove();
+  }
+
+  inp.addEventListener('blur', commit);
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { inp.blur(); }
+    if (e.key === 'Escape') { inp.value = current; inp.blur(); }
+  });
+
+  span.textContent = '';
+  span.style.display = 'inline-block';
+  span.appendChild(inp);
+  requestAnimationFrame(() => { inp.focus(); inp.select(); });
+}
+
+// ── Build stats rows ──
+// lowerIsBetter: 파울, 옐로카드, 오프사이드
+const STAT_ROWS = [
+  {lbl:'슈팅',     idA:'shotA', idB:'shotB', barA:'shotBarA', barB:'shotBarB', low:false},
+  {lbl:'유효슈팅', idA:'otA',   idB:'otB',   barA:'otBarA',   barB:'otBarB',   low:false},
+  {lbl:'파울',     idA:'foulA', idB:'foulB', barA:'foulBarA', barB:'foulBarB', low:true},
+  {lbl:'코너킥',   idA:'cornA', idB:'cornB', barA:'cornBarA', barB:'cornBarB', low:false},
+  {lbl:'옐로카드', idA:'ycA',   idB:'ycB',   barA:'ycBarA',   barB:'ycBarB',   low:true},
+  {lbl:'오프사이드',idA:'offA', idB:'offB',  barA:'offBarA',  barB:'offBarB',  low:true},
+];
+
+function buildStatsRows() {
+  const box = document.getElementById('matchStatsBox');
+  box.innerHTML = STAT_ROWS.map(({lbl,idA,idB,barA,barB})=>`
+    <div class="stat-row2">
+      <div class="slabel">${lbl}</div>
+      <div class="bwrap">
+        <span id="${idA}" style="color:${TC.a.p}">-</span>
+        <div class="mini-bar"><div class="mba" id="${barA}" style="width:0%;background:${TC.a.p}"></div></div>
+        <div class="mini-bar"><div class="mbb" id="${barB}" style="width:0%;background:${TC.b.p}"></div></div>
+        <span id="${idB}" style="color:${TC.b.p}">-</span>
+      </div>
+    </div>
+  `).join('');
+}
+buildStatsRows();
+
+// ── Thumb colors ──
+function updateThumbs() {
+  let s = document.getElementById('thumbStyle');
+  if(!s){ s=document.createElement('style'); s.id='thumbStyle'; document.head.appendChild(s); }
+  s.textContent = `
+    #gridA input[type=range]::-webkit-slider-thumb{background:${TC.a.p};box-shadow:0 0 6px ${TC.a.p}88}
+    #gridB input[type=range]::-webkit-slider-thumb{background:${TC.b.p};box-shadow:0 0 6px ${TC.b.p}88}
+  `;
+}
+updateThumbs();
+
+// ── Badge ──
+function loadBadge(input, t) {
+  const f = input.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = e => { TB[t] = e.target.result; applyBadge(t); input.value=''; };
+  r.readAsDataURL(f);
+}
+function removeBadge(t) {
+  TB[t] = null; applyBadge(t);
+}
+function applyBadge(t) {
+  const src = TB[t];
+  const T = t.toUpperCase();
+  // Panel placeholder
+  const box = document.getElementById('badgeBox'+T);
+  if(src){
+    box.classList.add('has-img');
+    let img = box.querySelector('img');
+    if(!img){ img=document.createElement('img'); box.appendChild(img); }
+    img.src = src;
+    document.getElementById('remove'+T).style.display='flex';
+  } else {
+    box.classList.remove('has-img');
+    const img = box.querySelector('img'); if(img) img.remove();
+    document.getElementById('remove'+T).style.display='none';
+  }
+  // Scoreboard badge
+  const sb = document.getElementById('sbBadge'+T);
+  if(src){
+    sb.innerHTML = `<img src="${src}" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:8px;padding:3px">`;
+  } else {
+    sb.innerHTML = '🛡️';
+  }
+  // Pitch
+  refreshPitchBadges();
+}
+function refreshPitchBadges() {
+  const pitch = document.getElementById('pitchTimeline');
+  pitch.querySelectorAll('.pitch-badge-img').forEach(e=>e.remove());
+  ['a','b'].forEach(t=>{
+    const lbl = document.getElementById('ptL'+t.toUpperCase());
+    if(TB[t]){
+      const img = document.createElement('img');
+      img.className = `pitch-badge-img side-${t}`;
+      img.src = TB[t]; img.alt='';
+      pitch.appendChild(img);
+      lbl.style.opacity='0';
+    } else {
+      lbl.style.opacity='';
+    }
+  });
+}
+
+// ── Color ──
+function setColor(t, type, val) {
+  TC[t][type==='p'?'p':'s'] = val;
+  const T = t.toUpperCase();
+  const idx = type==='p'?'1':'2';
+  document.getElementById('chip'+T+idx).style.background = val;
+  if(type==='p'){
+    document.getElementById('sbName'+T).style.color = val;
+    document.getElementById('score'+T).style.color = val;
+    document.getElementById('banner'+T).style.background = val;
+    document.getElementById('poss'+T).style.background = val;
+    document.getElementById('ptL'+T).style.color = val;
+    // Rebuild stats bars with new colors
+    buildStatsRows();
+    if(simResult) renderResult(simResult);
+  }
+  updateThumbs();
+}
+
+// ── Theme ──
+function toggleTheme() {
+  const h = document.documentElement;
+  const light = h.getAttribute('data-theme')==='light';
+  h.setAttribute('data-theme', light?'dark':'light');
+  document.getElementById('themeBtn').textContent = light?'☀️ 라이트':'🌙 다크';
+}
+
+// ── Detail ──
+function toggleDetail() {
+  showDetail = !showDetail;
+  document.getElementById('detailToggle').classList.toggle('on', showDetail);
+  if(simResult) renderTimeline(simResult);
+}
+
+// ── Utils ──
+const KF=['김','이','박','최','정','강','조','윤','장','임','한','오','서','신','권','황','안','송','류','전','홍','고','문','양','손'];
+const KL=['민준','서준','도윤','시우','주원','하준','지호','준서','지훈','예준','건우','현우','도현','승우','시준','지원','준혁','재원','동현','성민','태양','우진','상혁','민혁','진호'];
+function rn(){ return KF[ri(0,KF.length-1)]+KL[ri(0,KL.length-1)]; }
+function r(a,b){ return Math.random()*(b-a)+a; }
+function ri(a,b){ return Math.floor(r(a,b+1)); }
+function clamp(v,lo,hi){ return Math.max(lo,Math.min(hi,v)); }
+
+function getSt(pre){
+  return {
+    atk:+document.getElementById('r'+pre+'Atk').value,
+    def:+document.getElementById('r'+pre+'Def').value,
+    mid:+document.getElementById('r'+pre+'Mid').value,
+    spd:+document.getElementById('r'+pre+'Spd').value,
+    phy:+document.getElementById('r'+pre+'Phy').value,
+    sht:+document.getElementById('r'+pre+'Sht').value,
+  };
+}
+
+// ── Simulation ──
+function runSimulation() {
+  const btn = document.getElementById('simBtn');
+  btn.classList.add('loading'); btn.textContent='시뮬레이션 중...';
+  setTimeout(()=>{ btn.classList.remove('loading'); btn.textContent='⚽ 경기 시뮬레이션'; }, 1500);
+  setTimeout(()=>{ simResult=simulate(); renderResult(simResult); renderTimeline(simResult); }, 1400);
+}
+
+function simulate() {
+  const A=getSt(''), B=getSt('B');
+  const nameA=document.getElementById('teamAName').value||'Home';
+  const nameB=document.getElementById('teamBName').value||'Away';
+  const ratA=A.atk*.25+A.def*.2+A.mid*.2+A.spd*.15+A.phy*.1+A.sht*.1;
+  const ratB=B.atk*.25+B.def*.2+B.mid*.2+B.spd*.15+B.phy*.1+B.sht*.1;
+  const effA=ratA*1.05, effB=ratB;
+  const mA=(A.mid+A.spd)/2, mB=(B.mid+B.spd)/2;
+  const possA=Math.round(clamp((mA/(mA+mB))*100+r(-5,5),35,65)), possB=100-possA;
+  const sfA=(A.atk+A.mid)/2/99, sfB=(B.atk+B.mid)/2/99;
+  const shotsA=ri(6,Math.round(6+sfA*14)), shotsB=ri(5,Math.round(5+sfB*12));
+  const onTargA=Math.max(1,Math.round(shotsA*clamp(A.sht/150+.2,.25,.65)));
+  const onTargB=Math.max(1,Math.round(shotsB*clamp(B.sht/150+.2,.25,.65)));
+  const convA=clamp((A.sht/100)*(A.atk/100)/(B.def/100)*.45*(1+(effA-effB)/200),.05,.65);
+  const convB=clamp((B.sht/100)*(B.atk/100)/(A.def/100)*.4,.05,.60);
+  let goalsA=0,goalsB=0;
+  for(let i=0;i<onTargA;i++) if(Math.random()<convA) goalsA++;
+  for(let i=0;i<onTargB;i++) if(Math.random()<convB) goalsB++;
+  const foulA=ri(8,18),foulB=ri(8,18);
+  const cornA=ri(2,9),cornB=ri(2,9);
+  const ycA=Math.min(foulA>14?ri(1,3):ri(0,2),3);
+  const ycB=Math.min(foulB>14?ri(1,3):ri(0,2),3);
+  const rcA=ycA>=3&&Math.random()<.2?1:0;
+  const rcB=ycB>=3&&Math.random()<.2?1:0;
+  const offA=ri(1,4),offB=ri(1,4);
+  const events=[];
+  function uMin(lo,hi,s){let m,t=0;do{m=ri(lo,hi);t++;}while(s.has(m)&&t<30);s.add(m);return m;}
+  const GT=['오른발 슈팅','왼발 슈팅','헤딩','패널티킥','프리킥 직접','발리슛'];
+  const gS=new Set();
+  for(let i=0;i<goalsA;i++) events.push({min:uMin(3,92,gS),team:'a',type:'goal',player:rn(),detail:GT[ri(0,GT.length-1)],assist:Math.random()<.6?rn():null,period:'normal'});
+  for(let i=0;i<goalsB;i++) events.push({min:uMin(3,92,gS),team:'b',type:'goal',player:rn(),detail:GT[ri(0,GT.length-1)],assist:Math.random()<.6?rn():null,period:'normal'});
+  const yS=new Set();
+  for(let i=0;i<ycA;i++) events.push({min:uMin(5,88,yS),team:'a',type:'yellow',player:rn(),detail:'반칙',period:'normal'});
+  for(let i=0;i<ycB;i++) events.push({min:uMin(5,88,yS),team:'b',type:'yellow',player:rn(),detail:'반칙',period:'normal'});
+  if(rcA) events.push({min:uMin(30,90,yS),team:'a',type:'red',player:rn(),detail:'두 번째 경고 누적',period:'normal'});
+  if(rcB) events.push({min:uMin(30,90,yS),team:'b',type:'red',player:rn(),detail:'두 번째 경고 누적',period:'normal'});
+  const cS=new Set();
+  for(let i=0;i<cornA;i++) events.push({min:uMin(2,90,cS),team:'a',type:'corner',player:rn(),detail:'코너킥',period:'normal'});
+  for(let i=0;i<cornB;i++) events.push({min:uMin(2,90,cS),team:'b',type:'corner',player:rn(),detail:'코너킥',period:'normal'});
+  const fS=new Set();
+  for(let i=0;i<Math.min(Math.round(foulB*.6),5);i++) events.push({min:uMin(2,90,fS),team:'a',type:'freekick',player:rn(),detail:'프리킥',period:'normal'});
+  for(let i=0;i<Math.min(Math.round(foulA*.6),5);i++) events.push({min:uMin(2,90,fS),team:'b',type:'freekick',player:rn(),detail:'프리킥',period:'normal'});
+  const oS=new Set();
+  for(let i=0;i<offA;i++) events.push({min:uMin(2,90,oS),team:'a',type:'offside',player:rn(),detail:'오프사이드',period:'normal'});
+  for(let i=0;i<offB;i++) events.push({min:uMin(2,90,oS),team:'b',type:'offside',player:rn(),detail:'오프사이드',period:'normal'});
+  events.sort((a,b)=>a.min-b.min);
+
+  // ── 연장전 (ET) ──
+  let etGoalsA=0, etGoalsB=0, etEvents=[];
+  let pkResult=null;
+  let phase = 'normal'; // normal | et | pk
+
+  if(useETPK && goalsA===goalsB) {
+    phase = 'et';
+    // 연장전: 피로도로 속도·체력 감소 반영, 골 확률 낮아짐
+    const fatigue = 0.72;
+    const etConvA = clamp(convA * fatigue * ((A.spd+A.phy)/200+0.5), 0.02, 0.35);
+    const etConvB = clamp(convB * fatigue * ((B.spd+B.phy)/200+0.5), 0.02, 0.35);
+    // 연장전 슈팅 수 감소
+    const etShotsA = ri(2, Math.max(3, Math.round(shotsA * 0.4)));
+    const etShotsB = ri(2, Math.max(3, Math.round(shotsB * 0.4)));
+    const etOnTargA = Math.max(0, Math.round(etShotsA * clamp(A.sht/150+.15,.15,.5)));
+    const etOnTargB = Math.max(0, Math.round(etShotsB * clamp(B.sht/150+.15,.15,.5)));
+    for(let i=0;i<etOnTargA;i++) if(Math.random()<etConvA) etGoalsA++;
+    for(let i=0;i<etOnTargB;i++) if(Math.random()<etConvB) etGoalsB++;
+
+    const etMinSet=new Set();
+    for(let i=0;i<etGoalsA;i++){
+      const m=uMin(91,120,etMinSet);
+      etEvents.push({min:m,team:'a',type:'goal',player:rn(),detail:GT[ri(0,GT.length-1)],assist:Math.random()<.5?rn():null,period:'et'});
+    }
+    for(let i=0;i<etGoalsB;i++){
+      const m=uMin(91,120,etMinSet);
+      etEvents.push({min:m,team:'b',type:'goal',player:rn(),detail:GT[ri(0,GT.length-1)],assist:Math.random()<.5?rn():null,period:'et'});
+    }
+    // ET 옐로카드 (피로로 인해 추가 발생 가능)
+    if(Math.random()<.3) etEvents.push({min:uMin(91,120,etMinSet),team:Math.random()<.5?'a':'b',type:'yellow',player:rn(),detail:'반칙 (연장전)',period:'et'});
+    etEvents.sort((a,b)=>a.min-b.min);
+
+    // ── PK (연장전 후에도 동점) ──
+    if(etGoalsA===etGoalsB) {
+      phase = 'pk';
+      // PK 능력치: 슈팅, 피지컬, 속도 가중
+      const pkStrA = clamp((A.sht*.5 + A.phy*.3 + A.spd*.2) / 99, 0.3, 0.9);
+      const pkStrB = clamp((B.sht*.5 + B.phy*.3 + B.spd*.2) / 99, 0.3, 0.9);
+      // GK 방어력: 수비 기반
+      const gkA = clamp(A.def / 99, 0.2, 0.75); // 상대 GK의 수비 = A팀 수비
+      const gkB = clamp(B.def / 99, 0.2, 0.75);
+
+      // 각 PK 키커 성공 확률: 키커 강점 vs GK
+      const pkConvA = clamp(pkStrA - gkB * 0.35 + r(-0.05,0.05), 0.3, 0.95);
+      const pkConvB = clamp(pkStrB - gkA * 0.35 + r(-0.05,0.05), 0.3, 0.95);
+
+      const pkA=[], pkB=[];
+      let pkScoreA=0, pkScoreB=0;
+      let round=0;
+      // 최소 5라운드, 이후 갑작스런 종료
+      while(true) {
+        round++;
+        // A kicks
+        const aMade = Math.random() < pkConvA;
+        pkA.push(aMade);
+        if(aMade) pkScoreA++;
+        // B kicks
+        const bMade = Math.random() < pkConvB;
+        pkB.push(bMade);
+        if(bMade) pkScoreB++;
+
+        if(round>=5) {
+          if(pkScoreA!==pkScoreB) break; // 종료
+          // Sudden death
+          if(round>=5) {
+            // 이미 5라운드 이후 sudden death
+            if(pkA.length===pkB.length && pkScoreA!==pkScoreB) break;
+          }
+        }
+        if(round>=10) break; // 최대 10라운드
+      }
+      const pkWinner = pkScoreA>pkScoreB?'a':'b';
+      pkResult={ pkA, pkB, pkScoreA, pkScoreB, pkWinner, rounds:round };
+    }
+  }
+
+  const totalGoalsA = goalsA + etGoalsA;
+  const totalGoalsB = goalsB + etGoalsB;
+
+  return {
+    nameA,nameB,goalsA,goalsB,
+    etGoalsA,etGoalsB,totalGoalsA,totalGoalsB,
+    possA,possB,shotsA,shotsB,onTargA,onTargB,
+    foulA,foulB,cornA,cornB,ycA,ycB,rcA,rcB,offA,offB,
+    events, etEvents, pkResult, phase
+  };
+}
+
+// ── Render result ──
+function applyStatHL(idA, idB, vA, vB, lowerIsBetter) {
+  const ea = document.getElementById(idA), eb = document.getElementById(idB);
+  if (!ea || !eb) return;
+  // reset
+  ea.className = ''; eb.className = '';
+  if (vA === vB) return; // tie → no highlight
+  let aWins;
+  if (lowerIsBetter) { aWins = vA < vB; } else { aWins = vA > vB; }
+  if (aWins) {
+    ea.classList.add('stat-hl', lowerIsBetter ? 'stat-hl-down' : 'stat-hl-up');
+  } else {
+    eb.classList.add('stat-hl', lowerIsBetter ? 'stat-hl-down' : 'stat-hl-up');
+  }
+}
+
+function setBar(barAId, barBId, vA, vB) {
+  const tot = vA + vB || 1;
+  const ba = document.getElementById(barAId), bb = document.getElementById(barBId);
+  if (!ba || !bb) return;
+  ba.style.width = (vA/tot*100)+'%'; ba.style.background = TC.a.p;
+  bb.style.width = (vB/tot*100)+'%'; bb.style.background = TC.b.p;
+}
+function setTxt(idA, idB, vA, vB) {
+  const ea = document.getElementById(idA), eb = document.getElementById(idB);
+  if (!ea || !eb) return;
+  ea.textContent = vA; ea.style.color = TC.a.p;
+  eb.textContent = vB; eb.style.color = TC.b.p;
+}
+
+function renderResult(d) {
+  document.getElementById('sbNameA').textContent=d.nameA; document.getElementById('sbNameA').style.color=TC.a.p;
+  document.getElementById('sbNameB').textContent=d.nameB; document.getElementById('sbNameB').style.color=TC.b.p;
+  const sA=document.getElementById('scoreA'), sB=document.getElementById('scoreB');
+
+  // Show total goals (incl. ET), but if PK decided show ET score with PK annotation
+  sA.textContent=d.totalGoalsA; sB.textContent=d.totalGoalsB;
+  sA.style.color=TC.a.p; sB.style.color=TC.b.p;
+
+  // Glow winner
+  let winnerA, winnerB;
+  if(d.pkResult) {
+    winnerA = d.pkResult.pkWinner==='a'; winnerB = !winnerA;
+  } else {
+    winnerA = d.totalGoalsA>d.totalGoalsB; winnerB = d.totalGoalsB>d.totalGoalsA;
+  }
+  sA.style.textShadow = winnerA?`0 0 24px ${TC.a.p}cc`:'none';
+  sB.style.textShadow = winnerB?`0 0 24px ${TC.b.p}cc`:'none';
+
+  // Status label
+  let statusLabel = '최종 결과';
+  if(d.phase==='et') statusLabel = '최종 결과 (연장전)';
+  if(d.phase==='pk') statusLabel = '최종 결과 (PK전)';
+  document.getElementById('matchStatus').textContent=statusLabel;
+
+  document.getElementById('possA').style.width=d.possA+'%'; document.getElementById('possA').style.background=TC.a.p;
+  document.getElementById('possB').style.width=d.possB+'%'; document.getElementById('possB').style.background=TC.b.p;
+  document.getElementById('possLabelA').textContent='점유율 '+d.possA+'%';
+  document.getElementById('possLabelB').textContent=d.possB+'%';
+
+  // shots
+  setTxt('shotA','shotB',d.shotsA,d.shotsB); setBar('shotBarA','shotBarB',d.shotsA,d.shotsB);
+  applyStatHL('shotA','shotB',d.shotsA,d.shotsB,false);
+  // on target
+  setTxt('otA','otB',d.onTargA,d.onTargB); setBar('otBarA','otBarB',d.onTargA,d.onTargB);
+  applyStatHL('otA','otB',d.onTargA,d.onTargB,false);
+  // fouls (lower is better)
+  setTxt('foulA','foulB',d.foulA,d.foulB); setBar('foulBarA','foulBarB',d.foulA,d.foulB);
+  applyStatHL('foulA','foulB',d.foulA,d.foulB,true);
+  // corners
+  setTxt('cornA','cornB',d.cornA,d.cornB); setBar('cornBarA','cornBarB',d.cornA,d.cornB);
+  applyStatHL('cornA','cornB',d.cornA,d.cornB,false);
+  // yellow cards (lower is better)
+  const ycAel=document.getElementById('ycA'), ycBel=document.getElementById('ycB');
+  if(ycAel){ ycAel.textContent=d.ycA+(d.rcA?'+'+d.rcA+'R':''); ycAel.style.color=TC.a.p; }
+  if(ycBel){ ycBel.textContent=d.ycB+(d.rcB?'+'+d.rcB+'R':''); ycBel.style.color=TC.b.p; }
+  setBar('ycBarA','ycBarB',d.ycA,d.ycB);
+  applyStatHL('ycA','ycB',d.ycA,d.ycB,true);
+  // offsides (lower is better)
+  setTxt('offA','offB',d.offA,d.offB); setBar('offBarA','offBarB',d.offA,d.offB);
+  applyStatHL('offA','offB',d.offA,d.offB,true);
+
+  document.getElementById('ptLA').textContent=d.nameA.substring(0,3).toUpperCase();
+  document.getElementById('ptLB').textContent=d.nameB.substring(0,3).toUpperCase();
+  document.getElementById('ptLA').style.color=TC.a.p;
+  document.getElementById('ptLB').style.color=TC.b.p;
+
+  // PK section
+  const pkSec = document.getElementById('pkSection');
+  if(d.pkResult) {
+    const pk = d.pkResult;
+    const maxRounds = Math.max(pk.pkA.length, pk.pkB.length);
+    const dotsA = pk.pkA.map(m=>`<div class="pk-dot ${m?'scored':'missed'}">${m?'⚽':'✕'}</div>`).join('');
+    const dotsB = pk.pkB.map(m=>`<div class="pk-dot ${m?'scored':'missed'}">${m?'⚽':'✕'}</div>`).join('');
+    const winName = pk.pkWinner==='a'?d.nameA:d.nameB;
+    pkSec.style.display='block';
+    pkSec.innerHTML=`
+      <div class="pk-section">
+        <div class="pk-title">⚽ 승부차기 — ${winName} 승리</div>
+        <div class="pk-grid">
+          <div class="pk-dots">${dotsA}</div>
+          <div class="pk-score-display">
+            <span style="color:${TC.a.p}">${pk.pkScoreA}</span>
+            <span style="color:var(--text2);font-size:24px">:</span>
+            <span style="color:${TC.b.p}">${pk.pkScoreB}</span>
+          </div>
+          <div class="pk-dots side-b">${dotsB}</div>
+        </div>
+      </div>
+    `;
+  } else {
+    pkSec.style.display='none';
+    pkSec.innerHTML='';
+  }
+
+  refreshPitchBadges();
+}
+
+// ── Render timeline ──
+const TI={goal:'⚽',yellow:'🟨',red:'🟥',freekick:'🌀',corner:'🔵',offside:'🚩'};
+const TL={goal:'골',yellow:'옐로카드',red:'레드카드',freekick:'프리킥',corner:'코너킥',offside:'오프사이드'};
+const DC={goal:null,yellow:'var(--yellow-card)',red:'var(--red-card)',freekick:'var(--freekick)',corner:'var(--corner)'};
+
+function renderTimeline(d) {
+  const vis = showDetail?['goal','yellow','red','freekick','corner','offside']:['goal'];
+  const dots = showDetail?['goal','yellow','red','freekick','corner']:['goal'];
+  const pitch=document.getElementById('pitchTimeline');
+  pitch.querySelectorAll('.event-dot,.ptbar').forEach(e=>e.remove());
+  const bar=document.createElement('div');
+  bar.className='ptbar';
+  bar.style.cssText='position:absolute;left:8%;width:84%;bottom:0;height:2px;background:rgba(255,255,255,.1);border-radius:2px;';
+  pitch.appendChild(bar);
+
+  const allEvents=[...d.events,...(d.etEvents||[])];
+  const maxMin = d.phase==='normal' ? 92 : 122;
+
+  allEvents.forEach(ev=>{
+    if(!dots.includes(ev.type)) return;
+    const pct=((ev.min-1)/maxMin)*84+8;
+    const dot=document.createElement('div');
+    dot.className=`event-dot ${ev.team} ${ev.type}`;
+    dot.style.left=clamp(pct,8,92)+'%';
+    const inner=document.createElement('div');
+    inner.className='di';
+    const col = ev.type==='goal'? (ev.team==='a'?TC.a.p:TC.b.p) : (DC[ev.type]||'#aaa');
+    inner.style.background=col;
+    if(ev.period==='et') { inner.style.border='2px solid #ff8c00'; inner.style.boxSizing='border-box'; }
+    inner.textContent=ev.type==='goal'?'⚽':'';
+    dot.appendChild(inner);
+    const tip=document.createElement('div');
+    tip.className='etip';
+    const asst=ev.assist?` (어시: ${ev.assist})`:'';
+    const periodLabel=ev.period==='et'?' [연장]':'';
+    tip.innerHTML=`<strong>${ev.min}'${periodLabel}</strong> ${TL[ev.type]} — ${ev.player}${asst}<br><small>${ev.detail}</small>`;
+    dot.appendChild(tip);
+    pitch.appendChild(dot);
+  });
+
+  refreshPitchBadges();
+
+  const list=document.getElementById('timelineList');
+  list.innerHTML='';
+  let half=false, halfET=false, idx=0;
+
+  // Normal events
+  d.events.forEach(ev=>{
+    if(!vis.includes(ev.type)) return;
+    if(!half&&ev.min>45){
+      const ht=document.createElement('div'); ht.className='htmarker'; ht.textContent='— 하프타임 —';
+      list.appendChild(ht); half=true;
+    }
+    appendEventItem(list, ev, idx++, '');
+  });
+
+  // ET events
+  if(d.etEvents && d.etEvents.length>0) {
+    const etMk=document.createElement('div'); etMk.className='etmarker';
+    etMk.textContent='— 연장전 시작 (90+) —';
+    list.appendChild(etMk);
+    d.etEvents.forEach(ev=>{
+      if(!vis.includes(ev.type)) return;
+      if(!halfET && ev.min>105){
+        const ht2=document.createElement('div'); ht2.className='etmarker'; ht2.textContent='— 연장 후반 (105+) —';
+        list.appendChild(ht2); halfET=true;
+      }
+      appendEventItem(list, ev, idx++, ' [연장]');
+    });
+  } else if(d.phase==='et' || d.phase==='pk') {
+    // ET happened but no goals
+    const etMk=document.createElement('div'); etMk.className='etmarker';
+    etMk.textContent='— 연장전 (무득점) —';
+    list.appendChild(etMk);
+  }
+
+  // PK events
+  if(d.pkResult) {
+    const pkMk=document.createElement('div'); pkMk.className='pkmarker';
+    pkMk.textContent='— 승부차기 —';
+    list.appendChild(pkMk);
+    const pk=d.pkResult;
+    for(let i=0;i<pk.pkA.length;i++){
+      const rnd=i+1;
+      // A kick
+      const itemA=document.createElement('div');
+      itemA.className='tl-item side-a';
+      itemA.style.animationDelay=(idx*.04)+'s'; idx++;
+      const madeA=pk.pkA[i];
+      itemA.innerHTML=`<div class="tmin" style="color:${TC.a.p}">PK${rnd}</div><div class="econt"><div class="eicon">${madeA?'⚽':'❌'}</div><div class="edesc"><div class="eplayer" style="color:${TC.a.p}">${rn()}</div><div class="edet">${madeA?'키커 성공':'키커 실패'}</div></div></div><div></div>`;
+      list.appendChild(itemA);
+      // B kick
+      if(i<pk.pkB.length){
+        const itemB=document.createElement('div');
+        itemB.className='tl-item side-b';
+        itemB.style.animationDelay=(idx*.04)+'s'; idx++;
+        const madeB=pk.pkB[i];
+        itemB.innerHTML=`<div></div><div class="econt"><div class="eicon">${madeB?'⚽':'❌'}</div><div class="edesc"><div class="eplayer" style="color:${TC.b.p}">${rn()}</div><div class="edet">${madeB?'키커 성공':'키커 실패'}</div></div></div><div class="tmin" style="color:${TC.b.p}">PK${rnd}</div>`;
+        list.appendChild(itemB);
+      }
+    }
+  }
+
+  if(!list.children.length){
+    list.innerHTML=`<div class="empty-state" style="padding:30px"><p style="color:var(--text2)">표시할 이벤트가 없습니다</p></div>`;
+  }
+}
+
+function appendEventItem(list, ev, idx, suffix) {
+  const item=document.createElement('div');
+  item.className=`tl-item side-${ev.team}`;
+  item.style.animationDelay=(idx*.04)+'s';
+  const col=ev.team==='a'?TC.a.p:TC.b.p;
+  const asst=ev.assist?`<div class="edet">어시: ${ev.assist}</div>`:'';
+  const det=`<div class="edet">${ev.detail}${suffix}</div>`;
+  if(ev.team==='a'){
+    item.innerHTML=`<div class="tmin" style="color:${col}">${ev.min}'</div><div class="econt"><div class="eicon">${TI[ev.type]}</div><div class="edesc"><div class="eplayer" style="color:${col}">${ev.player}</div>${asst}${det}</div></div><div></div>`;
+  } else {
+    item.innerHTML=`<div></div><div class="econt"><div class="eicon">${TI[ev.type]}</div><div class="edesc"><div class="eplayer" style="color:${col}">${ev.player}</div>${asst}${det}</div></div><div class="tmin" style="color:${col}">${ev.min}'</div>`;
+  }
+  list.appendChild(item);
+}
+
+// ── Name sync ──
+document.getElementById('teamAName').addEventListener('input',e=>{
+  document.getElementById('sbNameA').textContent=e.target.value;
+  document.getElementById('ptLA').textContent=e.target.value.substring(0,3).toUpperCase();
+});
+document.getElementById('teamBName').addEventListener('input',e=>{
+  document.getElementById('sbNameB').textContent=e.target.value;
+  document.getElementById('ptLB').textContent=e.target.value.substring(0,3).toUpperCase();
+});
+</script>
+</body>
+</html>
