@@ -165,6 +165,78 @@
   .sim-btn.loading { background:var(--bg3); color:var(--text2); cursor:not-allowed; }
   .sim-btn.loading::after { content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent); animation:shimmer 1s infinite; }
   @keyframes shimmer { to{ left:100%; } }
+  .live-btn { width:100%; margin-top:10px; padding:12px; background:linear-gradient(135deg,#e53935,#b71c1c); color:#fff; font-family:'Oswald',sans-serif; font-size:15px; font-weight:700; letter-spacing:1px; border:none; border-radius:10px; cursor:pointer; transition:all .2s; }
+  .live-btn:hover { transform:translateY(-1px); box-shadow:0 6px 18px rgba(229,57,53,.4); }
+  .live-btn::before { content:'● '; }
+
+  /* View tabs (result / roster) */
+  .view-tabs { display:flex; gap:8px; margin-bottom:16px; }
+  .view-tab { flex:1; padding:11px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text2); font-family:'Oswald',sans-serif; font-size:13px; letter-spacing:1px; cursor:pointer; transition:all .2s; box-shadow:0 2px 10px var(--shadow); }
+  .view-tab:hover { color:var(--text); }
+  .view-tab.active { background:var(--accent); color:#000; border-color:var(--accent); }
+
+  /* Roster section */
+  .roster-section { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; box-shadow:0 4px 24px var(--shadow); }
+  .roster-cols { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .roster-team-name { font-family:'Oswald',sans-serif; font-size:15px; font-weight:700; margin-bottom:8px; }
+  .roster-group-title { font-size:11px; color:var(--text2); letter-spacing:1px; margin:12px 0 6px; text-transform:uppercase; }
+  .roster-player { display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:5px 0; border-bottom:1px solid var(--border); gap:8px; }
+  .roster-player .rp-name { flex:1; }
+  .roster-pos { font-size:10px; color:var(--text2); background:var(--bg3); border-radius:4px; padding:2px 7px; flex-shrink:0; }
+  .roster-empty { text-align:center; padding:30px 10px; color:var(--text2); font-size:13px; }
+  .roster-subs-list, .roster-pk-list { margin-top:18px; padding-top:16px; border-top:1px solid var(--border); }
+  .roster-subs-list .rgt, .roster-pk-list .rgt { font-size:12px; color:var(--text2); letter-spacing:1px; text-transform:uppercase; margin-bottom:10px; }
+  .roster-sub-row { font-size:13px; padding:5px 0; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .roster-pk-row { display:flex; justify-content:space-between; font-size:13px; padding:5px 0; border-bottom:1px solid var(--border); }
+
+  /* Live setup dialog */
+  .live-setup { position:fixed; inset:0; background:rgba(4,6,12,.85); z-index:1200; display:none; align-items:center; justify-content:center; }
+  .live-setup-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:28px 32px; text-align:center; max-width:340px; box-shadow:0 12px 40px rgba(0,0,0,.5); }
+  .live-setup-card h3 { font-family:'Oswald',sans-serif; font-size:18px; margin-bottom:10px; color:var(--text); }
+  .live-setup-card p { font-size:12px; color:var(--text2); margin-bottom:16px; line-height:1.5; }
+  .live-setup-inputs { display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:20px; }
+  .live-setup-inputs input { width:60px; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--bg3); color:var(--text); text-align:center; font-family:'Oswald',sans-serif; font-size:15px; }
+  .live-setup-card button { padding:10px 20px; border-radius:8px; border:none; cursor:pointer; font-family:'Oswald',sans-serif; font-weight:600; margin:0 4px; font-size:13px; }
+  .live-setup-card .btn-start { background:linear-gradient(135deg,var(--accent),#00c853); color:#000; }
+  .live-setup-card .btn-cancel { background:var(--bg3); color:var(--text2); border:1px solid var(--border); }
+
+  /* Live match overlay */
+  .live-overlay { position:fixed; inset:0; background:rgba(4,6,12,.94); z-index:1000; display:none; flex-direction:column; padding:18px; backdrop-filter:blur(6px); }
+  .live-header { display:flex; align-items:center; justify-content:space-between; color:var(--text); padding:12px 18px; background:var(--card); border-radius:12px; margin-bottom:14px; flex-wrap:wrap; gap:10px; border:1px solid var(--border); }
+  .live-score { font-family:'Oswald',sans-serif; font-size:20px; font-weight:700; color:var(--text); }
+  .live-clock { font-family:'Bebas Neue',cursive; font-size:30px; color:var(--accent); letter-spacing:2px; min-width:90px; text-align:center; }
+  .live-period { font-family:'Oswald',sans-serif; font-size:12px; letter-spacing:2px; color:var(--text2); text-transform:uppercase; background:var(--bg3); padding:5px 12px; border-radius:8px; }
+  .live-close { background:var(--bg3); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:8px 16px; cursor:pointer; font-family:'Noto Sans KR',sans-serif; font-size:13px; }
+  .live-close:hover { background:#e53935; color:#fff; border-color:#e53935; }
+  .live-body { flex:1; display:flex; gap:16px; min-height:0; position:relative; }
+  .live-pitch { flex:1; position:relative; background:var(--pitch); border-radius:12px; border:1px solid rgba(255,255,255,.15); overflow:hidden; }
+  .live-pitch::before { content:''; position:absolute; left:50%; top:0; bottom:0; width:1px; background:rgba(255,255,255,.25); }
+  .live-pitch::after { content:''; position:absolute; left:50%; top:50%; width:100px; height:100px; border:1px solid rgba(255,255,255,.25); border-radius:50%; transform:translate(-50%,-50%); }
+  .pitch-penalty-box { position:absolute; width:15%; height:46%; top:27%; border:1px solid rgba(255,255,255,.3); }
+  .pitch-penalty-box.left { left:0; border-left:none; }
+  .pitch-penalty-box.right { right:0; border-right:none; }
+  .pitch-goal-box { position:absolute; width:5.5%; height:20%; top:40%; border:1px solid rgba(255,255,255,.3); }
+  .pitch-goal-box.left { left:0; border-left:none; }
+  .pitch-goal-box.right { right:0; border-right:none; }
+  .pitch-penalty-spot { position:absolute; width:4px; height:4px; border-radius:50%; background:rgba(255,255,255,.55); top:50%; transform:translate(-50%,-50%); }
+  .pitch-penalty-spot.left { left:11%; }
+  .pitch-penalty-spot.right { right:11%; }
+  .pitch-goal-frame { position:absolute; width:1.4%; height:14%; top:43%; background:repeating-linear-gradient(0deg, rgba(255,255,255,.75) 0 2px, transparent 2px 6px); }
+  .pitch-goal-frame.left { left:0; }
+  .pitch-goal-frame.right { right:0; }
+  .live-eventlog { width:260px; background:var(--card); border-radius:12px; border:1px solid var(--border); padding:14px; overflow-y:auto; color:var(--text); flex-shrink:0; }
+  .live-stoppage-banner { position:absolute; top:12px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.68); color:#fff; padding:7px 18px; border-radius:20px; font-family:'Oswald',sans-serif; font-size:12px; letter-spacing:1px; z-index:20; display:none; white-space:nowrap; box-shadow:0 4px 14px rgba(0,0,0,.4); }
+  .live-log-row { font-size:12px; padding:7px 0; border-bottom:1px solid var(--border); line-height:1.4; }
+  @media(max-width:900px){ .live-body{ flex-direction:column; } .live-eventlog{ width:100%; max-height:160px; } }
+
+  .live-player { position:absolute; width:16px; height:16px; border-radius:50%; background:var(--pc,#fff); transform:translate(-50%,-50%); transition:left .48s linear, top .48s linear; box-shadow:0 2px 6px rgba(0,0,0,.4); border:2px solid rgba(255,255,255,.55); z-index:4; }
+  .live-player.gk { width:0; height:0; background:transparent; border-radius:0; border-left:10px solid transparent; border-right:10px solid transparent; border-bottom:18px solid var(--pc,#fff); box-shadow:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+  .live-ball { position:absolute; width:10px; height:10px; border-radius:50%; background:radial-gradient(circle at 35% 32%, #ffffff, #dcdcdc 55%, #8a8a8a 100%); transform:translate(-50%,-50%); box-shadow:0 2px 5px rgba(0,0,0,.55); z-index:6; }
+
+  .live-break { position:absolute; inset:0; background:rgba(4,6,12,.88); display:none; flex-direction:column; align-items:center; justify-content:center; gap:18px; z-index:1100; border-radius:12px; }
+  .live-break-title { font-family:'Oswald',sans-serif; font-size:22px; color:#fff; letter-spacing:1px; text-align:center; padding:0 20px; }
+  .live-break-btn { padding:13px 28px; background:linear-gradient(135deg,var(--accent),#00c853); color:#000; border:none; border-radius:10px; font-family:'Oswald',sans-serif; font-weight:700; font-size:15px; cursor:pointer; letter-spacing:1px; }
+  .live-break-btn:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(0,230,118,.4); }
 
   /* RIGHT */
   .right-col { display:flex; flex-direction:column; gap:20px; }
@@ -427,11 +499,18 @@
       </div>
 
       <button class="sim-btn" id="simBtn" onclick="runSimulation()">⚽ 경기 시뮬레이션</button>
+      <button class="live-btn" id="liveBtn" onclick="openLiveSetup()">🔴 실시간 경기 보기</button>
     </div>
   </div>
 
   <!-- RIGHT -->
   <div class="right-col">
+    <div class="view-tabs">
+      <button class="view-tab active" id="tabBtnResult" onclick="switchTab('result')">📊 경기 결과</button>
+      <button class="view-tab" id="tabBtnRoster" onclick="switchTab('roster')">👥 선수단 / 교체</button>
+    </div>
+
+    <div id="resultView">
     <div class="scoreboard">
       <div class="sb-banner"><div class="sb-banner-a" id="bannerA" style="background:#4fc3f7"></div><div class="sb-banner-b" id="bannerB" style="background:#ef9a9a"></div></div>
       <div class="match-status" id="matchStatus">대기 중</div>
@@ -486,6 +565,7 @@
           <div class="legend-item"><div class="ldot" style="background:var(--red-card)"></div>레드</div>
           <div class="legend-item"><div class="ldot" style="background:var(--freekick)"></div>프리킥</div>
           <div class="legend-item"><div class="ldot" style="background:var(--corner)"></div>코너</div>
+          <div class="legend-item"><div class="ldot" style="background:#9e9e9e"></div>골킥</div>
         </div>
       </div>
       <div class="pitch-timeline" id="pitchTimeline">
@@ -500,8 +580,57 @@
         </div>
       </div>
     </div>
+    </div>
+
+    <div class="roster-section" id="rosterView" style="display:none">
+      <div class="panel-title">선수단 / 교체 명단</div>
+      <div class="roster-cols">
+        <div class="roster-col" id="rosterColA"></div>
+        <div class="roster-col" id="rosterColB"></div>
+      </div>
+      <div id="rosterSubsInfo"></div>
+      <div id="rosterPkInfo"></div>
+    </div>
   </div>
 </main>
+
+<!-- 실시간 경기 속도 설정 -->
+<div class="live-setup" id="liveSetup">
+  <div class="live-setup-card">
+    <h3>⏱️ 실시간 경기 속도 설정</h3>
+    <p>전반전 45분을 실제 몇 분 몇 초로 재생할까요?<br>(휴식 시간마다 직접 다음으로 넘겨야 진행됩니다)</p>
+    <div class="live-setup-inputs">
+      <input type="number" id="liveMin" min="0" max="60" value="2"> 분
+      <input type="number" id="liveSec" min="0" max="59" value="0"> 초
+    </div>
+    <div>
+      <button class="btn-start" onclick="startLiveMatch()">▶ 시작</button>
+      <button class="btn-cancel" onclick="cancelLiveSetup()">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- 실시간 경기 뷰 -->
+<div class="live-overlay" id="liveOverlay">
+  <div class="live-header">
+    <div class="live-score">
+      <span id="liveNameA">Home</span> <span id="liveScoreA" style="color:#4fc3f7">0</span> : <span id="liveScoreB" style="color:#ef9a9a">0</span> <span id="liveNameB">Away</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <div class="live-period" id="livePeriodLabel">전반</div>
+      <div class="live-clock" id="liveClock">00:00</div>
+    </div>
+    <button class="live-close" onclick="closeLiveView()">✕ 닫기</button>
+  </div>
+  <div class="live-body">
+    <div class="live-pitch" id="livePitch"></div>
+    <div class="live-eventlog" id="liveEventLog"></div>
+  </div>
+  <div class="live-break" id="liveBreakOverlay">
+    <div class="live-break-title" id="liveBreakTitle">휴식 시간</div>
+    <button class="live-break-btn" id="liveBreakBtn" onclick="goToNextLivePeriod()">다음으로 ▶</button>
+  </div>
+</div>
 
 <script>
 // ── State ──
@@ -805,12 +934,44 @@ function getSt(pre){
   };
 }
 
+// ── 선수단(로스터) 생성 ──
+// 4-3-3 포메이션 기준: GK 1 + DF 4 + MF 3 + FW 3 = 11명 선발, 벤치 7명
+const STARTER_POS = ['GK','DF','DF','DF','DF','MF','MF','MF','FW','FW','FW'];
+const SUB_POS = ['DF','MF','MF','FW','DF','MF','FW'];
+function buildSquad(){
+  const starters = STARTER_POS.map(pos=>({name:rn(), pos}));
+  const subs = SUB_POS.map(pos=>({name:rn(), pos}));
+  return {starters, subs};
+}
+function generateRosters(){
+  return { a: buildSquad(), b: buildSquad() };
+}
+// 교체 명단 생성: 선발(골키퍼 제외) 중 일부를 벤치 선수로 교체
+function generateSubs(roster){
+  const subsUsed = [...roster.subs];
+  const eligible = roster.starters.map((p,i)=>i).filter(i=>roster.starters[i].pos!=='GK');
+  const usedIdx = new Set();
+  const count = Math.min(ri(2,3), subsUsed.length, eligible.length);
+  const result = [];
+  for(let i=0;i<count;i++){
+    let idx;
+    let tries=0;
+    do { idx = eligible[ri(0,eligible.length-1)]; tries++; } while(usedIdx.has(idx) && tries<20);
+    usedIdx.add(idx);
+    const outPlayer = roster.starters[idx];
+    const inPlayer = subsUsed.splice(ri(0,subsUsed.length-1),1)[0];
+    result.push({ minute: ri(46,88), out: outPlayer.name, in: inPlayer.name, pos: outPlayer.pos });
+  }
+  result.sort((a,b)=>a.minute-b.minute);
+  return result;
+}
+
 // ── Simulation ──
 function runSimulation() {
   const btn = document.getElementById('simBtn');
   btn.classList.add('loading'); btn.textContent='시뮬레이션 중...';
   setTimeout(()=>{ btn.classList.remove('loading'); btn.textContent='⚽ 경기 시뮬레이션'; }, 1500);
-  setTimeout(()=>{ simResult=simulate(); renderResult(simResult); renderTimeline(simResult); }, 1400);
+  setTimeout(()=>{ simResult=simulate(); renderResult(simResult); renderTimeline(simResult); renderRoster(simResult); }, 1400);
 }
 
 // Poisson 분포 샘플링 (실제 축구 득점 분포에 가장 가까운 확률 모델)
@@ -826,6 +987,9 @@ function simulate() {
   const A=getSt(''), B=getSt('B');
   const nameA=document.getElementById('teamAName').value||'Home';
   const nameB=document.getElementById('teamBName').value||'Away';
+  const rosters = generateRosters();
+  const subsA = generateSubs(rosters.a);
+  const subsB = generateSubs(rosters.b);
   const ratA=calcWeightedScore(A);
   const ratB=calcWeightedScore(B);
   const effA=ratA*1.05, effB=ratB; // 홈 어드밴티지 반영
@@ -881,6 +1045,10 @@ function simulate() {
   const oS=new Set();
   for(let i=0;i<offA;i++) events.push({min:uMin(2,90,oS),team:'a',type:'offside',player:rn(),detail:'오프사이드',period:'normal'});
   for(let i=0;i<offB;i++) events.push({min:uMin(2,90,oS),team:'b',type:'offside',player:rn(),detail:'오프사이드',period:'normal'});
+  const gkS=new Set();
+  const goalkickA=ri(3,7), goalkickB=ri(3,7);
+  for(let i=0;i<goalkickA;i++) events.push({min:uMin(2,90,gkS),team:'a',type:'goalkick',player:rn(),detail:'골킥',period:'normal'});
+  for(let i=0;i<goalkickB;i++) events.push({min:uMin(2,90,gkS),team:'b',type:'goalkick',player:rn(),detail:'골킥',period:'normal'});
   events.sort((a,b)=>a.min-b.min);
 
   // ── 연장전 (ET) ──
@@ -952,7 +1120,9 @@ function simulate() {
         if(round>=10) break; // 최대 10라운드
       }
       const pkWinner = pkScoreA>pkScoreB?'a':'b';
-      pkResult={ pkA, pkB, pkScoreA, pkScoreB, pkWinner, rounds:round };
+      const kickOrderA = rosters.a.starters.filter(p=>p.pos!=='GK').slice(0,5).map(p=>p.name);
+      const kickOrderB = rosters.b.starters.filter(p=>p.pos!=='GK').slice(0,5).map(p=>p.name);
+      pkResult={ pkA, pkB, pkScoreA, pkScoreB, pkWinner, rounds:round, kickOrderA, kickOrderB };
     }
   }
 
@@ -964,7 +1134,8 @@ function simulate() {
     etGoalsA,etGoalsB,totalGoalsA,totalGoalsB,
     possA,possB,shotsA,shotsB,onTargA,onTargB,
     foulA,foulB,cornA,cornB,ycA,ycB,rcA,rcB,offA,offB,
-    events, etEvents, pkResult, phase
+    events, etEvents, pkResult, phase,
+    rosterA: rosters.a, rosterB: rosters.b, subsA, subsB
   };
 }
 
@@ -1087,13 +1258,13 @@ function renderResult(d) {
 }
 
 // ── Render timeline ──
-const TI={goal:'⚽',yellow:'🟨',red:'🟥',freekick:'🌀',corner:'🔵',offside:'🚩'};
-const TL={goal:'골',yellow:'옐로카드',red:'레드카드',freekick:'프리킥',corner:'코너킥',offside:'오프사이드'};
-const DC={goal:null,yellow:'var(--yellow-card)',red:'var(--red-card)',freekick:'var(--freekick)',corner:'var(--corner)'};
+const TI={goal:'⚽',yellow:'🟨',red:'🟥',freekick:'🌀',corner:'🔵',offside:'🚩',goalkick:'🥅'};
+const TL={goal:'골',yellow:'옐로카드',red:'레드카드',freekick:'프리킥',corner:'코너킥',offside:'오프사이드',goalkick:'골킥'};
+const DC={goal:null,yellow:'var(--yellow-card)',red:'var(--red-card)',freekick:'var(--freekick)',corner:'var(--corner)',goalkick:'#9e9e9e'};
 
 function renderTimeline(d) {
-  const vis = showDetail?['goal','yellow','red','freekick','corner','offside']:['goal'];
-  const dots = showDetail?['goal','yellow','red','freekick','corner']:['goal'];
+  const vis = showDetail?['goal','yellow','red','freekick','corner','offside','goalkick']:['goal'];
+  const dots = showDetail?['goal','yellow','red','freekick','corner','goalkick']:['goal'];
   const pitch=document.getElementById('pitchTimeline');
   pitch.querySelectorAll('.event-dot,.ptbar').forEach(e=>e.remove());
   const bar=document.createElement('div');
@@ -1170,12 +1341,14 @@ function renderTimeline(d) {
     const pk=d.pkResult;
     for(let i=0;i<pk.pkA.length;i++){
       const rnd=i+1;
+      const nameA = pk.kickOrderA[i % pk.kickOrderA.length];
+      const nameB = pk.kickOrderB[i % pk.kickOrderB.length];
       // A kick
       const itemA=document.createElement('div');
       itemA.className='tl-item side-a';
       itemA.style.animationDelay=(idx*.04)+'s'; idx++;
       const madeA=pk.pkA[i];
-      itemA.innerHTML=`<div class="tmin" style="color:${TC.a.p}">PK${rnd}</div><div class="econt"><div class="eicon">${madeA?'⚽':'❌'}</div><div class="edesc"><div class="eplayer" style="color:${TC.a.p}">${rn()}</div><div class="edet">${madeA?'키커 성공':'키커 실패'}</div></div></div><div></div>`;
+      itemA.innerHTML=`<div class="tmin" style="color:${TC.a.p}">PK${rnd}</div><div class="econt"><div class="eicon">${madeA?'⚽':'❌'}</div><div class="edesc"><div class="eplayer" style="color:${TC.a.p}">${nameA}</div><div class="edet">${madeA?'키커 성공':'키커 실패'}</div></div></div><div></div>`;
       list.appendChild(itemA);
       // B kick
       if(i<pk.pkB.length){
@@ -1183,7 +1356,7 @@ function renderTimeline(d) {
         itemB.className='tl-item side-b';
         itemB.style.animationDelay=(idx*.04)+'s'; idx++;
         const madeB=pk.pkB[i];
-        itemB.innerHTML=`<div></div><div class="econt"><div class="eicon">${madeB?'⚽':'❌'}</div><div class="edesc"><div class="eplayer" style="color:${TC.b.p}">${rn()}</div><div class="edet">${madeB?'키커 성공':'키커 실패'}</div></div></div><div class="tmin" style="color:${TC.b.p}">PK${rnd}</div>`;
+        itemB.innerHTML=`<div></div><div class="econt"><div class="eicon">${madeB?'⚽':'❌'}</div><div class="edesc"><div class="eplayer" style="color:${TC.b.p}">${nameB}</div><div class="edet">${madeB?'키커 성공':'키커 실패'}</div></div></div><div class="tmin" style="color:${TC.b.p}">PK${rnd}</div>`;
         list.appendChild(itemB);
       }
     }
@@ -1209,6 +1382,83 @@ function appendEventItem(list, ev, idx, suffix) {
   list.appendChild(item);
 }
 
+// ── 탭 전환 (경기 결과 / 선수단·교체) ──
+function switchTab(tab) {
+  const resultView = document.getElementById('resultView');
+  const rosterView = document.getElementById('rosterView');
+  const btnResult = document.getElementById('tabBtnResult');
+  const btnRoster = document.getElementById('tabBtnRoster');
+  if (tab === 'roster') {
+    resultView.style.display = 'none';
+    rosterView.style.display = 'block';
+    btnResult.classList.remove('active');
+    btnRoster.classList.add('active');
+  } else {
+    resultView.style.display = '';
+    rosterView.style.display = 'none';
+    btnRoster.classList.remove('active');
+    btnResult.classList.add('active');
+  }
+}
+
+const POS_LABEL = { GK:'GK', DF:'DF', MF:'MF', FW:'FW' };
+function renderRosterTeamCol(colId, teamName, colorHex, roster) {
+  const col = document.getElementById(colId);
+  if (!roster) {
+    col.innerHTML = `<div class="roster-team-name" style="color:${colorHex}">${teamName}</div><div class="roster-empty">경기를 시뮬레이션하면 명단이 표시됩니다</div>`;
+    return;
+  }
+  const starterRows = roster.starters.map(p =>
+    `<div class="roster-player"><span class="rp-name">${p.name}</span><span class="roster-pos">${POS_LABEL[p.pos]}</span></div>`
+  ).join('');
+  const subRows = roster.subs.map(p =>
+    `<div class="roster-player"><span class="rp-name">${p.name}</span><span class="roster-pos">${POS_LABEL[p.pos]}</span></div>`
+  ).join('');
+  col.innerHTML = `
+    <div class="roster-team-name" style="color:${colorHex}">${teamName}</div>
+    <div class="roster-group-title">선발 라인업</div>
+    ${starterRows}
+    <div class="roster-group-title">벤치 (교체 명단)</div>
+    ${subRows}
+  `;
+}
+
+function renderRoster(d) {
+  if (!d) {
+    renderRosterTeamCol('rosterColA', document.getElementById('teamAName').value||'Home', TC.a.p, null);
+    renderRosterTeamCol('rosterColB', document.getElementById('teamBName').value||'Away', TC.b.p, null);
+    document.getElementById('rosterSubsInfo').innerHTML = '';
+    document.getElementById('rosterPkInfo').innerHTML = '';
+    return;
+  }
+  renderRosterTeamCol('rosterColA', d.nameA, TC.a.p, d.rosterA);
+  renderRosterTeamCol('rosterColB', d.nameB, TC.b.p, d.rosterB);
+
+  // 경기 중 교체 내역
+  const subsInfo = document.getElementById('rosterSubsInfo');
+  const subRowsA = (d.subsA||[]).map(s=>`<div class="roster-sub-row"><span style="color:${TC.a.p}">${d.nameA}</span> ${s.minute}' 🔄 <b>${s.in}</b> ▶ ${s.out} <span class="roster-pos">${POS_LABEL[s.pos]}</span></div>`).join('');
+  const subRowsB = (d.subsB||[]).map(s=>`<div class="roster-sub-row"><span style="color:${TC.b.p}">${d.nameB}</span> ${s.minute}' 🔄 <b>${s.in}</b> ▶ ${s.out} <span class="roster-pos">${POS_LABEL[s.pos]}</span></div>`).join('');
+  subsInfo.innerHTML = `<div class="roster-subs-list"><div class="rgt">경기 중 교체 명단</div>${subRowsA}${subRowsB}</div>`;
+
+  // 승부차기 순번
+  const pkInfo = document.getElementById('rosterPkInfo');
+  if (d.pkResult) {
+    const pk = d.pkResult;
+    const rowsA = pk.pkA.map((made,i)=>`<div class="roster-pk-row"><span>PK${i+1} · ${pk.kickOrderA[i % pk.kickOrderA.length]}</span><span style="color:${made?'var(--accent)':'var(--red-card)'}">${made?'성공 ⚽':'실패 ❌'}</span></div>`).join('');
+    const rowsB = pk.pkB.map((made,i)=>`<div class="roster-pk-row"><span>PK${i+1} · ${pk.kickOrderB[i % pk.kickOrderB.length]}</span><span style="color:${made?'var(--accent)':'var(--red-card)'}">${made?'성공 ⚽':'실패 ❌'}</span></div>`).join('');
+    pkInfo.innerHTML = `
+      <div class="roster-pk-list">
+        <div class="rgt">승부차기 키커 순번 — ${d.nameA}</div>
+        ${rowsA}
+        <div class="rgt" style="margin-top:14px">승부차기 키커 순번 — ${d.nameB}</div>
+        ${rowsB}
+      </div>
+    `;
+  } else {
+    pkInfo.innerHTML = '';
+  }
+}
+
 // ── Name sync ──
 document.getElementById('teamAName').addEventListener('input',e=>{
   document.getElementById('sbNameA').textContent=e.target.value;
@@ -1221,6 +1471,523 @@ document.getElementById('teamBName').addEventListener('input',e=>{
 
 // ── Initial rating render ──
 updateRatings();
+renderRoster(null);
+
+// ══════════════════════════════════════════════
+// ── 실시간 경기 보기 (Live Match View) ──
+// ══════════════════════════════════════════════
+let liveRealHalfMs = 120000;      // 사용자가 지정한 "45분당 실제 재생 시간"(ms)
+let livePeriods = [];             // 이번 경기의 진행 순서(전반/휴식/후반/…)
+let liveIdx = -1;                 // livePeriods 안에서 현재 위치
+let liveScoreA = 0, liveScoreB = 0;
+let livePlayIntervalId = null;
+let liveDriftIntervalId = null;   // 선수 미세 움직임 갱신
+let liveBallAnimId = null;        // 공 이동 애니메이션 프레임 id (requestAnimationFrame)
+let liveBallLastTs = 0;
+let liveBallPath = [];            // 공이 순서대로 지나갈 경유 지점들 (경유 선수 포함)
+let liveBallAmbientEnabled = true; // true면 목적지 도착 후 자동으로 다음 드리블 목적지 생성(PK 중에는 false)
+const LIVE_BALL_SPEED = 42;       // 초당 이동 속도 (피치 폭 대비 %)
+let liveAttackTimer = null;       // 공격 흐름(모멘텀) 전환 타이머
+let livePeriodStartTs = 0;
+let livePeriodDurationMs = 0;
+let livePeriodClockRange = [0,45];
+let liveEventsForPeriod = [];
+let liveFiredIdx = 0;
+let livePkTimer = null;
+let livePeriodNominalMs = 0;      // 정규 진행 시간(추가시간 제외) - 시계 표시 기준
+let liveIsPaused = false;         // 오프사이드/코너/골킥/반칙 등으로 경기가 잠시 중단된 상태
+let livePauseFrozenElapsedMs = 0; // 중단 중 고정해 둘 경과 시간값
+let liveStoppageTimeout = null;
+const STOPPAGE_PAUSE_MS = { offside:1800, corner:1500, goalkick:1200, freekick:2200, yellow:3000, red:4000 };
+const STOPPAGE_LABEL = { offside:'오프사이드 확인 중', corner:'코너킥 준비 중', goalkick:'골킥 준비 중', freekick:'프리킥 준비 중', yellow:'옐로카드 판정 중', red:'레드카드 판정 중' };
+let LIVE_SLOTS = { a:[], b:[] };
+let LIVE_BALL_EL = null;
+let liveBallPos = { x:50, y:50 };
+let liveAttackSide = 'a'; // 현재 공격권(흐름)을 쥔 팀 - 선수 라인 전후 이동 및 공 위치에 반영
+
+function openLiveSetup() {
+  document.getElementById('liveSetup').style.display = 'flex';
+}
+function cancelLiveSetup() {
+  document.getElementById('liveSetup').style.display = 'none';
+}
+
+function buildLivePeriods(d) {
+  const periods = [];
+  periods.push({ key:'H1', label:'전반', minRange:[0,45] });
+  periods.push({ key:'HT', label:'휴식 시간 (하프타임)', isBreak:true });
+  periods.push({ key:'H2', label:'후반', minRange:[45,90] });
+  if (d.phase === 'et' || d.phase === 'pk') {
+    periods.push({ key:'FTB', label:'휴식 시간 (연장전 돌입)', isBreak:true });
+    periods.push({ key:'ET1', label:'연장 전반', minRange:[90,105] });
+    periods.push({ key:'ET1B', label:'휴식 시간', isBreak:true });
+    periods.push({ key:'ET2', label:'연장 후반', minRange:[105,120] });
+  }
+  if (d.phase === 'pk') {
+    periods.push({ key:'PKB', label:'휴식 시간 (승부차기 돌입)', isBreak:true });
+    periods.push({ key:'PK', label:'승부차기', isPK:true });
+  }
+  periods.push({ key:'END', label:'경기 종료', isBreak:true, isEnd:true });
+  return periods;
+}
+
+function startLiveMatch() {
+  const minVal = Math.max(0, parseInt(document.getElementById('liveMin').value) || 0);
+  const secVal = Math.max(0, Math.min(59, parseInt(document.getElementById('liveSec').value) || 0));
+  let totalMs = (minVal*60 + secVal) * 1000;
+  if (totalMs < 3000) totalMs = 3000; // 최소 3초 보장
+  liveRealHalfMs = totalMs;
+  document.getElementById('liveSetup').style.display = 'none';
+
+  // 새 경기 시뮬레이션 (결과/타임라인/명단 탭도 함께 갱신됨)
+  simResult = simulate();
+  renderResult(simResult);
+  renderTimeline(simResult);
+  renderRoster(simResult);
+
+  livePeriods = buildLivePeriods(simResult);
+  liveIdx = -1;
+  liveScoreA = 0; liveScoreB = 0;
+
+  document.getElementById('liveNameA').textContent = simResult.nameA;
+  document.getElementById('liveNameB').textContent = simResult.nameB;
+  document.getElementById('liveScoreA').textContent = '0';
+  document.getElementById('liveScoreB').textContent = '0';
+  document.getElementById('liveScoreA').style.color = TC.a.p;
+  document.getElementById('liveScoreB').style.color = TC.b.p;
+  document.getElementById('liveEventLog').innerHTML = '';
+  document.getElementById('liveBreakOverlay').style.display = 'none';
+  document.getElementById('liveOverlay').style.display = 'flex';
+
+  renderPitchPlayers();
+  goToNextLivePeriod();
+}
+
+function closeLiveView() {
+  clearInterval(livePlayIntervalId);
+  clearInterval(liveDriftIntervalId);
+  cancelAnimationFrame(liveBallAnimId);
+  clearTimeout(liveAttackTimer);
+  clearTimeout(livePkTimer);
+  clearTimeout(liveStoppageTimeout);
+  liveIsPaused = false;
+  hideStoppageBanner();
+  document.getElementById('liveOverlay').style.display = 'none';
+}
+
+function goToNextLivePeriod() {
+  document.getElementById('liveBreakOverlay').style.display = 'none';
+  liveIdx++;
+  if (liveIdx >= livePeriods.length) { closeLiveView(); return; }
+  const p = livePeriods[liveIdx];
+  if (p.isBreak) { showBreakOverlay(p); return; }
+  if (p.isPK) { startPKPlayback(p); return; }
+  startPlayPeriod(p);
+}
+
+function showBreakOverlay(p) {
+  document.getElementById('livePeriodLabel').textContent = p.label;
+  document.getElementById('liveBreakTitle').textContent = (p.isEnd ? '🏁 ' : '⏸️ ') + p.label;
+  const btn = document.getElementById('liveBreakBtn');
+  if (p.isEnd) {
+    btn.textContent = '닫기';
+    btn.onclick = closeLiveView;
+  } else {
+    btn.textContent = '다음으로 ▶';
+    btn.onclick = goToNextLivePeriod;
+  }
+  document.getElementById('liveBreakOverlay').style.display = 'flex';
+}
+
+function eventsForPeriod(key) {
+  if (key === 'H1') return simResult.events.filter(e => e.min <= 45);
+  if (key === 'H2') return simResult.events.filter(e => e.min > 45);
+  if (key === 'ET1') return (simResult.etEvents||[]).filter(e => e.min <= 105);
+  if (key === 'ET2') return (simResult.etEvents||[]).filter(e => e.min > 105);
+  return [];
+}
+
+function mapMinuteToMs(min, key, durationMs) {
+  let lo, hi;
+  if (key === 'H1') { lo=0; hi=45; }
+  else if (key === 'H2') { lo=45; hi=90; }
+  else if (key === 'ET1') { lo=90; hi=105; }
+  else { lo=105; hi=120; }
+  const c = clamp(min, lo, hi);
+  const frac = (c - lo) / (hi - lo);
+  return frac * durationMs;
+}
+
+function startPlayPeriod(p) {
+  document.getElementById('livePeriodLabel').textContent = p.label;
+  livePeriodDurationMs = (p.key === 'ET1' || p.key === 'ET2') ? liveRealHalfMs/3 : liveRealHalfMs;
+  livePeriodNominalMs = livePeriodDurationMs; // 추가시간이 붙기 전 정규 진행 시간(시계 표시 기준)
+  livePeriodClockRange = p.minRange;
+  liveIsPaused = false;
+  clearTimeout(liveStoppageTimeout);
+  hideStoppageBanner();
+  const raw = eventsForPeriod(p.key);
+  liveEventsForPeriod = raw
+    .map(ev => ({ ...ev, triggerMs: mapMinuteToMs(ev.min, p.key, livePeriodDurationMs) }))
+    .sort((a,b) => a.triggerMs - b.triggerMs);
+  liveFiredIdx = 0;
+  livePeriodStartTs = performance.now();
+  clearInterval(livePlayIntervalId);
+  livePlayIntervalId = setInterval(liveTick, 150);
+  // 선수의 미세한 움직임은 짧은 주기로 계속 갱신해 끊김 없는 흐름을 만듦
+  clearInterval(liveDriftIntervalId);
+  liveDriftIntervalId = setInterval(driftPlayers, 450);
+  // 공은 매 프레임 실시간으로 보간 이동(순간이동 없이 경유 지점을 거쳐 부드럽게 이동)
+  liveBallAmbientEnabled = true;
+  scheduleMomentumSwitch();
+  driftPlayers();
+  liveBallLastTs = 0;
+  cancelAnimationFrame(liveBallAnimId);
+  liveBallAnimId = requestAnimationFrame(ballAnimationLoop);
+}
+
+function liveTick() {
+  const now = performance.now();
+  if (liveIsPaused) {
+    // 중단 중에는 경과 시간이 늘어나지 않도록 시작 시각을 계속 밀어서 시계를 그대로 고정
+    livePeriodStartTs = now - livePauseFrozenElapsedMs;
+    return;
+  }
+  const elapsed = now - livePeriodStartTs;
+  updateLiveClock(elapsed);
+  while (liveFiredIdx < liveEventsForPeriod.length && liveEventsForPeriod[liveFiredIdx].triggerMs <= elapsed) {
+    fireLiveEvent(liveEventsForPeriod[liveFiredIdx]);
+    liveFiredIdx++;
+    if (liveIsPaused) break; // 이번에 발생한 이벤트가 중단을 유발했다면 다음 이벤트는 재개 후 처리
+  }
+  if (!liveIsPaused && elapsed >= livePeriodDurationMs) {
+    clearInterval(livePlayIntervalId);
+    clearInterval(liveDriftIntervalId);
+    cancelAnimationFrame(liveBallAnimId);
+    clearTimeout(liveAttackTimer);
+    clearTimeout(liveStoppageTimeout);
+    goToNextLivePeriod();
+  }
+}
+
+// 정규 시간 중에는 일반 시계로, 정규 시간을 넘기면 "45+X" 형태의 추가시간 표시로 전환
+function updateLiveClock(elapsed) {
+  const [lo, hi] = livePeriodClockRange;
+  const nominalRange = hi - lo;
+  let text;
+  if (elapsed <= livePeriodNominalMs) {
+    const gameMin = lo + (elapsed / livePeriodNominalMs) * nominalRange;
+    const mm = Math.floor(gameMin);
+    const ss = Math.floor((gameMin - mm) * 60);
+    text = String(mm).padStart(2,'0') + ':' + String(ss).padStart(2,'0');
+  } else {
+    const extra = elapsed - livePeriodNominalMs;
+    const msPerMin = livePeriodNominalMs / nominalRange;
+    const addedMin = Math.max(1, Math.ceil(extra / msPerMin));
+    text = hi + '+' + addedMin;
+  }
+  document.getElementById('liveClock').textContent = text;
+}
+
+// 오프사이드/코너킥/골킥/반칙(카드) 등 경기 중단 상황: 잠시 멈췄다가 재개하고,
+// 중단된 시간만큼 그대로 이번 피리어드의 추가시간(진행 시간)에 더해줌
+function triggerStoppage(type, pauseMs) {
+  liveIsPaused = true;
+  livePauseFrozenElapsedMs = performance.now() - livePeriodStartTs;
+  livePeriodDurationMs += pauseMs; // 중단된 시간만큼 추가시간 부여
+  showStoppageBanner(type);
+  clearTimeout(liveStoppageTimeout);
+  liveStoppageTimeout = setTimeout(() => {
+    liveIsPaused = false;
+    hideStoppageBanner();
+  }, pauseMs);
+}
+
+function showStoppageBanner(type) {
+  const el = document.getElementById('liveStoppageBanner');
+  if (!el) return;
+  el.textContent = '⏸ ' + (STOPPAGE_LABEL[type] || '경기 중단') + '...';
+  el.style.display = 'block';
+}
+function hideStoppageBanner() {
+  const el = document.getElementById('liveStoppageBanner');
+  if (el) el.style.display = 'none';
+}
+
+function fireLiveEvent(ev) {
+  if (ev.type === 'goal') {
+    if (ev.team === 'a') liveScoreA++; else liveScoreB++;
+    document.getElementById('liveScoreA').textContent = liveScoreA;
+    document.getElementById('liveScoreB').textContent = liveScoreB;
+  }
+  const log = document.getElementById('liveEventLog');
+  const row = document.createElement('div');
+  row.className = 'live-log-row';
+  const col = ev.team === 'a' ? TC.a.p : TC.b.p;
+  const asst = ev.assist ? ` (어시: ${ev.assist})` : '';
+  row.innerHTML = `<span style="color:${col}">${ev.min}'</span> ${TI[ev.type]||''} ${TL[ev.type]||''} — ${ev.player}${asst}`;
+  log.prepend(row);
+  moveBallForEvent(ev);
+  if (STOPPAGE_PAUSE_MS[ev.type]) {
+    triggerStoppage(ev.type, STOPPAGE_PAUSE_MS[ev.type]);
+  }
+}
+
+// 로그에 찍힌 이벤트 성격에 맞춰 공 위치를 실제 상황처럼 이동 (순간이동 없이 경유 지점을 거쳐 부드럽게 이동)
+function moveBallForEvent(ev) {
+  if (!LIVE_BALL_EL) return;
+  let x, y;
+  if (ev.type === 'goal') {
+    // 골 넣은 팀이 상대 골문 안으로 슛
+    x = ev.team === 'a' ? 97 : 3; y = 50;
+  } else if (ev.type === 'corner') {
+    // 코너 깃발 위치(공격 팀 쪽 엔드라인 모서리)
+    x = ev.team === 'a' ? 96 : 4; y = Math.random() < 0.5 ? 4 : 96;
+  } else if (ev.type === 'goalkick') {
+    // 자기 팀 골 에어리어에서 골킥
+    x = ev.team === 'a' ? 8 : 92; y = r(42, 58);
+  } else if (ev.type === 'freekick') {
+    x = ev.team === 'a' ? r(55, 82) : r(18, 45); y = r(15, 85);
+  } else if (ev.type === 'offside') {
+    x = ev.team === 'a' ? r(68, 88) : r(12, 32); y = r(20, 80);
+  } else if (ev.type === 'yellow' || ev.type === 'red') {
+    x = r(25, 75); y = r(20, 80);
+  } else {
+    return;
+  }
+  // 해당 팀이 상황을 주도하는 흐름으로 전환하고, 그 흐름에 맞는 선수들을 경유해 공을 보냄
+  liveAttackSide = ev.team;
+  scheduleMomentumSwitch();
+  setBallDestination(x, y, ev.team);
+}
+
+function startPKPlayback() {
+  document.getElementById('livePeriodLabel').textContent = '승부차기';
+  document.getElementById('liveClock').textContent = 'PK';
+  liveBallAmbientEnabled = false; // 킥과 킥 사이에는 공이 가만히 멈춰 있어야 함
+  liveBallLastTs = 0;
+  cancelAnimationFrame(liveBallAnimId);
+  liveBallAnimId = requestAnimationFrame(ballAnimationLoop);
+  const pk = simResult.pkResult;
+  const seq = [];
+  const maxRounds = Math.max(pk.pkA.length, pk.pkB.length);
+  for (let rnd=0; rnd<maxRounds; rnd++) {
+    if (rnd < pk.pkA.length) seq.push({ side:'a', made:pk.pkA[rnd], round:rnd });
+    if (rnd < pk.pkB.length) seq.push({ side:'b', made:pk.pkB[rnd], round:rnd });
+  }
+  let idx = 0, scoreA = 0, scoreB = 0;
+  function nextKick() {
+    if (idx >= seq.length) { cancelAnimationFrame(liveBallAnimId); goToNextLivePeriod(); return; }
+    const k = seq[idx];
+    const name = k.side === 'a'
+      ? pk.kickOrderA[k.round % pk.kickOrderA.length]
+      : pk.kickOrderB[k.round % pk.kickOrderB.length];
+    if (k.made) { if (k.side === 'a') scoreA++; else scoreB++; }
+    // 키커 팀이 상대 골문 앞 페널티 스팟까지 부드럽게 이동해 슛
+    const bx = k.side === 'a' ? 88 : 12;
+    setBallDestination(bx, 50, k.side);
+    const log = document.getElementById('liveEventLog');
+    const row = document.createElement('div');
+    row.className = 'live-log-row';
+    const col = k.side === 'a' ? TC.a.p : TC.b.p;
+    row.innerHTML = `<span style="color:${col}">PK${k.round+1}</span> ${k.made?'⚽ 성공':'❌ 실패'} — ${name} <span style="color:var(--text2);font-size:11px">(${scoreA}:${scoreB})</span>`;
+    log.prepend(row);
+    idx++;
+    livePkTimer = setTimeout(nextKick, 1300);
+  }
+  nextKick();
+}
+
+// ── 선수 위치(피치) 렌더링: GK는 삼각형, 필드 플레이어는 원 ──
+function baseFormation(side) {
+  const raw = [
+    { pos:'GK', x:4,  y:50 },
+    { pos:'DF', x:18, y:18 }, { pos:'DF', x:18, y:39 }, { pos:'DF', x:18, y:61 }, { pos:'DF', x:18, y:82 },
+    { pos:'MF', x:42, y:28 }, { pos:'MF', x:42, y:50 }, { pos:'MF', x:42, y:72 },
+    { pos:'FW', x:66, y:22 }, { pos:'FW', x:66, y:50 }, { pos:'FW', x:66, y:78 },
+  ];
+  if (side === 'b') return raw.map(s => ({ ...s, x: 100-s.x }));
+  return raw.map(s => ({ ...s }));
+}
+
+function renderPitchPlayers() {
+  const pitch = document.getElementById('livePitch');
+  pitch.innerHTML = '';
+  // 골대·페널티 박스·골 에어리어·페널티 스팟 (하프라인/센터서클은 CSS ::before/::after로 이미 표시됨)
+  pitch.insertAdjacentHTML('beforeend', `
+    <div class="pitch-penalty-box left"></div>
+    <div class="pitch-penalty-box right"></div>
+    <div class="pitch-goal-box left"></div>
+    <div class="pitch-goal-box right"></div>
+    <div class="pitch-penalty-spot left"></div>
+    <div class="pitch-penalty-spot right"></div>
+    <div class="pitch-goal-frame left"></div>
+    <div class="pitch-goal-frame right"></div>
+    <div class="live-stoppage-banner" id="liveStoppageBanner"></div>
+  `);
+  ['a','b'].forEach(side => {
+    const slots = baseFormation(side);
+    slots.forEach(slot => {
+      const el = document.createElement('div');
+      el.className = 'live-player ' + (slot.pos === 'GK' ? 'gk' : 'pl') + ' side-' + side;
+      el.style.left = slot.x + '%';
+      el.style.top = slot.y + '%';
+      el.style.setProperty('--pc', TC[side].p);
+      pitch.appendChild(el);
+      slot.el = el; slot.baseX = slot.x; slot.baseY = slot.y; slot.offX = 0; slot.offY = 0;
+    });
+    LIVE_SLOTS[side] = slots;
+  });
+  // 공 생성 (센터 서클에서 시작)
+  const ball = document.createElement('div');
+  ball.className = 'live-ball';
+  ball.style.left = '50%';
+  ball.style.top = '50%';
+  pitch.appendChild(ball);
+  LIVE_BALL_EL = ball;
+  liveBallPos = { x:50, y:50 };
+  liveBallPath = [];
+  liveBallAmbientEnabled = true;
+  liveAttackSide = 'a';
+}
+
+// 공격 흐름(모멘텀)을 몇 초마다 무작위로(점유율 가중) 전환 — 팀 라인 전체가 밀고 당기는 느낌을 만듦
+function scheduleMomentumSwitch() {
+  clearTimeout(liveAttackTimer);
+  const delay = ri(2600, 5200);
+  liveAttackTimer = setTimeout(() => {
+    const probA = simResult ? simResult.possA/100 : 0.5;
+    liveAttackSide = Math.random() < probA ? 'a' : 'b';
+    scheduleMomentumSwitch();
+  }, delay);
+}
+
+// 선수들의 미세한 움직임: 매 틱마다 작은 랜덤워크 스텝을 누적해 끊김 없이 계속 흐르듯 이동시키고,
+// 현재 공격 흐름에 따라 팀 라인 전체가 앞/뒤로 살짝 밀리고 당겨지도록 함
+function driftPlayers() {
+  if (liveIsPaused) return; // 경기 중단 중에는 선수도 멈춤
+  ['a','b'].forEach(side => {
+    const fwd = side === 'a' ? 1 : -1;
+    const attackBias = (liveAttackSide === side) ? 7 : -4;
+    LIVE_SLOTS[side].forEach(slot => {
+      if (slot.pos === 'GK') {
+        // 골키퍼는 공의 좌우 위치에 맞춰 살짝만 반응, 골문 근처에서 크게 벗어나지 않음
+        const targetY = clamp(liveBallPos.y, 30, 70);
+        slot.offY = clamp((slot.offY||0)*0.7 + (targetY - slot.baseY)*0.12, -10, 10);
+        slot.offX = clamp((slot.offX||0) + r(-0.5,0.5), -3, 3);
+        const x = clamp(slot.baseX + slot.offX, 2, 98);
+        const y = clamp(slot.baseY + slot.offY, 8, 92);
+        slot.el.style.left = x + '%';
+        slot.el.style.top = y + '%';
+      } else {
+        slot.offX = clamp((slot.offX||0) + r(-1.4,1.4), -9, 9);
+        slot.offY = clamp((slot.offY||0) + r(-1.8,1.8), -12, 12);
+        const forwardShift = fwd * attackBias * 0.6;
+        const x = clamp(slot.baseX + slot.offX + forwardShift, 3, 97);
+        const y = clamp(slot.baseY + slot.offY, 4, 96);
+        slot.el.style.left = x + '%';
+        slot.el.style.top = y + '%';
+      }
+    });
+  });
+}
+
+// 공의 흐름: 현재 공격 흐름 쪽 진영으로 자연스럽게 드리블/패스하듯 이동
+const LIVE_SHOT_SPEED = 95; // 슈팅 시도 시의 빠른 속도(일반 드리블/패스보다 훨씬 빠름)
+
+// 공이 지나갈 경로 생성: 근처 아군 선수를 1~2명 "경유"하도록 웨이포인트를 만듦.
+// 경유 지점에는 followSlot을 지정해, 그 선수의 실시간 위치를 계속 따라가며(=드리블) 잠시 머물게 함
+function buildDribblePath(side, finalWaypoint, numDribbles) {
+  const path = [];
+  const teamSlots = LIVE_SLOTS[side] || [];
+  const n = numDribbles == null ? ri(1, 2) : numDribbles;
+  for (let i = 0; i < n; i++) {
+    if (teamSlots.length) {
+      const randSlot = teamSlots[ri(0, teamSlots.length - 1)];
+      path.push({ followSlot: randSlot, holdMs: ri(280, 620) });
+    }
+  }
+  path.push(finalWaypoint);
+  return path;
+}
+
+function setBallDestination(finalX, finalY, side) {
+  const s = side || liveAttackSide;
+  // 이벤트로 인한 위치 이동은 약간의 드리블만 거쳐 신속하게 반응하도록 함
+  liveBallPath = buildDribblePath(s, { x: finalX, y: finalY }, ri(0, 1));
+}
+
+// 앰비언트(자유 흐름) 상태에서 다음 목적지를 정함: 대체로 드리블/패스, 가끔은 슈팅을 시도
+function generateAmbientBallPath() {
+  const side = liveAttackSide;
+  const tryShoot = Math.random() < 0.2;
+  if (tryShoot) {
+    // 상대 골문 쪽으로 빠르게 슈팅을 시도한 뒤(막히거나 빗나가서) 다시 중원으로 튕겨나옴
+    const goalX = side === 'a' ? 95 : 5;
+    const goalY = r(38, 62);
+    const path = buildDribblePath(side, { x: goalX, y: goalY, speed: LIVE_SHOT_SPEED });
+    const reboundX = side === 'a' ? r(58, 80) : r(20, 42);
+    const reboundY = r(20, 80);
+    path.push({ x: reboundX, y: reboundY });
+    liveBallPath = path;
+  } else {
+    const tx = side === 'a' ? r(52, 88) : r(12, 48);
+    const ty = r(15, 85);
+    liveBallPath = buildDribblePath(side, { x: tx, y: ty });
+  }
+}
+
+// 공을 매 프레임(requestAnimationFrame)마다 실시간으로 보간 이동시켜 순간이동 없이 부드럽게 흐르게 함.
+// 경유 지점(followSlot)이 있으면 그 선수의 현재 위치를 계속 따라가며 잠시 드리블하듯 머무름
+function ballAnimationLoop(ts) {
+  if (!liveBallLastTs) liveBallLastTs = ts;
+  const dt = (ts - liveBallLastTs) / 1000;
+  liveBallLastTs = ts;
+
+  if (liveIsPaused) {
+    liveBallAnimId = requestAnimationFrame(ballAnimationLoop);
+    return; // 경기 중단 중에는 공도 멈춤
+  }
+
+  if (liveBallPath.length === 0) {
+    if (liveBallAmbientEnabled) generateAmbientBallPath();
+  } else {
+    const wp = liveBallPath[0];
+    let targetX, targetY;
+    if (wp.followSlot) {
+      targetX = clamp(wp.followSlot.baseX + (wp.followSlot.offX||0), 3, 97);
+      targetY = clamp(wp.followSlot.baseY + (wp.followSlot.offY||0), 4, 96);
+    } else {
+      targetX = wp.x; targetY = wp.y;
+    }
+    const dx = targetX - liveBallPos.x;
+    const dy = targetY - liveBallPos.y;
+    const dist = Math.hypot(dx, dy);
+    const speed = wp.speed || LIVE_BALL_SPEED;
+    const step = speed * dt;
+    if (dist <= step || dist < 0.4) {
+      liveBallPos = { x: targetX, y: targetY };
+      if (wp.followSlot) {
+        // 경유 선수 지점에 도달 - 잠시 그 선수를 따라 드리블하듯 머무름
+        if (!wp._holdStart) wp._holdStart = ts;
+        if (ts - wp._holdStart >= (wp.holdMs || 0)) liveBallPath.shift();
+      } else {
+        liveBallPath.shift();
+      }
+    } else {
+      liveBallPos = {
+        x: liveBallPos.x + (dx/dist) * step,
+        y: liveBallPos.y + (dy/dist) * step
+      };
+    }
+    if (LIVE_BALL_EL) {
+      LIVE_BALL_EL.style.left = liveBallPos.x + '%';
+      LIVE_BALL_EL.style.top = liveBallPos.y + '%';
+    }
+  }
+  liveBallAnimId = requestAnimationFrame(ballAnimationLoop);
+}
+
 </script>
 </body>
 </html>
