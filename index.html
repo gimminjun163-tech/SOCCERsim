@@ -52,6 +52,7 @@
   .team-identity { display:flex; align-items:flex-start; gap:14px; margin-bottom:14px; }
 
   /* Badge */
+  .badge-col { display:flex; flex-direction:column; align-items:center; gap:6px; flex-shrink:0; }
   .badge-upload { position:relative; flex-shrink:0; width:68px; height:68px; cursor:pointer; }
   .badge-upload input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; z-index:2; width:100%; height:100%; }
   .badge-placeholder { width:68px; height:68px; border-radius:12px; border:2px dashed var(--border); background:var(--bg3); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; transition:border-color .2s, background .2s; overflow:hidden; position:relative; }
@@ -65,8 +66,21 @@
   .badge-remove { position:absolute; top:-6px; right:-6px; width:18px; height:18px; background:#e53935; border:none; border-radius:50%; color:#fff; font-size:11px; cursor:pointer; display:none; align-items:center; justify-content:center; z-index:5; line-height:1; }
   .badge-upload:hover .badge-remove { display:flex; }
 
+  /* Rating stars (under team name on scoreboard) */
+  .rating-wrap { display:flex; flex-direction:column; align-items:center; gap:3px; margin-top:6px; }
+  .stars { position:relative; display:inline-block; font-size:14px; line-height:1; letter-spacing:1px; }
+  .stars-bg { color:var(--border); white-space:nowrap; }
+  .stars-fg { position:absolute; top:0; left:0; overflow:hidden; color:#ffd600; white-space:nowrap; width:0%; transition:width .3s ease; }
+  .rating-num { font-family:'Oswald',sans-serif; font-size:10px; color:var(--text2); letter-spacing:.5px; }
+
   /* Team meta */
   .team-meta { flex:1; min-width:0; }
+  .template-select {
+    width:100%; background:var(--bg3); border:1px solid var(--border); color:var(--text2);
+    font-family:'Noto Sans KR',sans-serif; font-size:11px; border-radius:6px; padding:5px 6px;
+    margin-bottom:8px; cursor:pointer; outline:none; transition:border-color .2s;
+  }
+  .template-select:focus, .template-select:hover { border-color:var(--accent); color:var(--text); }
   .team-name-input { font-family:'Oswald',sans-serif; font-size:17px; font-weight:600; background:none; border:none; color:var(--text); width:100%; outline:none; border-bottom:1px solid var(--border); padding-bottom:3px; margin-bottom:10px; transition:border-color .2s; display:block; }
   .team-name-input:focus { border-bottom-color:var(--accent); }
 
@@ -237,6 +251,43 @@
           <button class="badge-remove" id="removeA" onclick="removeBadge('a')" title="제거">✕</button>
         </div>
         <div class="team-meta">
+          <select class="template-select" id="templateA" onchange="applyTemplate('a', this.value)">
+            <option value="">직접 입력 / 커스텀 팀</option>
+            <optgroup label="🌍 국가대표팀">
+              <option value="kor">대한민국</option>
+              <option value="jpn">일본</option>
+              <option value="ita">이탈리아</option>
+              <option value="ger">독일</option>
+              <option value="arg">아르헨티나</option>
+              <option value="bra">브라질</option>
+              <option value="fra">프랑스</option>
+              <option value="esp">스페인</option>
+              <option value="eng">잉글랜드</option>
+              <option value="por">포르투갈</option>
+              <option value="ned">네덜란드</option>
+              <option value="bel">벨기에</option>
+              <option value="cro">크로아티아</option>
+              <option value="mar">모로코</option>
+              <option value="uru">우루과이</option>
+            </optgroup>
+            <optgroup label="🏟️ 클럽팀">
+              <option value="mci">맨체스터 시티</option>
+              <option value="rma">레알 마드리드</option>
+              <option value="liv">리버풀</option>
+              <option value="bay">바이에른 뮌헨</option>
+              <option value="bar">FC 바르셀로나</option>
+              <option value="psg">파리 생제르맹</option>
+              <option value="mun">맨체스터 유나이티드</option>
+              <option value="int">인터 밀란</option>
+              <option value="ars">아스날</option>
+              <option value="che">첼시</option>
+              <option value="juv">유벤투스</option>
+              <option value="atm">아틀레티코 마드리드</option>
+              <option value="bvb">보루시아 도르트문트</option>
+              <option value="nap">나폴리</option>
+              <option value="new">뉴캐슬</option>
+            </optgroup>
+          </select>
           <input class="team-name-input" id="teamAName" value="FC 서울" placeholder="홈 팀 이름">
           <div class="color-row">
             <span class="color-label">주 색상</span>
@@ -276,6 +327,43 @@
           <button class="badge-remove" id="removeB" onclick="removeBadge('b')" title="제거">✕</button>
         </div>
         <div class="team-meta">
+          <select class="template-select" id="templateB" onchange="applyTemplate('b', this.value)">
+            <option value="">직접 입력 / 커스텀 팀</option>
+            <optgroup label="🌍 국가대표팀">
+              <option value="kor">대한민국</option>
+              <option value="jpn">일본</option>
+              <option value="ita">이탈리아</option>
+              <option value="ger">독일</option>
+              <option value="arg">아르헨티나</option>
+              <option value="bra">브라질</option>
+              <option value="fra">프랑스</option>
+              <option value="esp">스페인</option>
+              <option value="eng">잉글랜드</option>
+              <option value="por">포르투갈</option>
+              <option value="ned">네덜란드</option>
+              <option value="bel">벨기에</option>
+              <option value="cro">크로아티아</option>
+              <option value="mar">모로코</option>
+              <option value="uru">우루과이</option>
+            </optgroup>
+            <optgroup label="🏟️ 클럽팀">
+              <option value="mci">맨체스터 시티</option>
+              <option value="rma">레알 마드리드</option>
+              <option value="liv">리버풀</option>
+              <option value="bay">바이에른 뮌헨</option>
+              <option value="bar">FC 바르셀로나</option>
+              <option value="psg">파리 생제르맹</option>
+              <option value="mun">맨체스터 유나이티드</option>
+              <option value="int">인터 밀란</option>
+              <option value="ars">아스날</option>
+              <option value="che">첼시</option>
+              <option value="juv">유벤투스</option>
+              <option value="atm">아틀레티코 마드리드</option>
+              <option value="bvb">보루시아 도르트문트</option>
+              <option value="nap">나폴리</option>
+              <option value="new">뉴캐슬</option>
+            </optgroup>
+          </select>
           <input class="team-name-input" id="teamBName" value="전북 현대" placeholder="원정 팀 이름">
           <div class="color-row">
             <span class="color-label">주 색상</span>
@@ -324,6 +412,13 @@
         <div class="team-display">
           <div class="badge-sb" id="sbBadgeA">🛡️</div>
           <div class="tname" id="sbNameA" style="color:#4fc3f7">FC 서울</div>
+          <div class="rating-wrap" title="팀 종합 능력치 별점">
+            <div class="stars">
+              <div class="stars-bg">★★★★★</div>
+              <div class="stars-fg" id="ratingFgA">★★★★★</div>
+            </div>
+            <div class="rating-num" id="ratingNumA">-</div>
+          </div>
         </div>
         <div class="score-display">
           <div class="score-num" id="scoreA" style="color:#4fc3f7">-</div>
@@ -333,6 +428,13 @@
         <div class="team-display">
           <div class="badge-sb" id="sbBadgeB">🛡️</div>
           <div class="tname" id="sbNameB" style="color:#ef9a9a">전북 현대</div>
+          <div class="rating-wrap" title="팀 종합 능력치 별점">
+            <div class="stars">
+              <div class="stars-bg">★★★★★</div>
+              <div class="stars-fg" id="ratingFgB">★★★★★</div>
+            </div>
+            <div class="rating-num" id="ratingNumB">-</div>
+          </div>
         </div>
       </div>
       <div class="possession-bar">
@@ -397,6 +499,7 @@ function syncStat(spanId, val) {
   const rangeId = 'r' + spanId.replace(/^v/, '');
   const range = document.getElementById(rangeId);
   if (range) range.value = val;
+  updateRatings();
 }
 
 // ── Click-to-edit stat number ──
@@ -415,6 +518,7 @@ function makeEditable(span, rangeId) {
     if (range) range.value = v;
     span.style.display = '';
     if (inp.parentNode) inp.remove();
+    updateRatings();
   }
 
   inp.addEventListener('blur', commit);
@@ -466,6 +570,98 @@ function updateThumbs() {
   `;
 }
 updateThumbs();
+
+// ── Team templates (국가대표팀 / 클럽팀) ──
+// 스탯은 시뮬레이터용 근사치이며 실제 공식 능력치가 아닙니다.
+const TEAM_TEMPLATES = {
+  // 국가대표팀
+  kor:{name:'대한민국', primary:'#d2232a', secondary:'#0b2b5c', atk:78,def:74,mid:77,spd:82,phy:73,sht:76},
+  jpn:{name:'일본',     primary:'#1b3a6b', secondary:'#ffffff', atk:80,def:78,mid:82,spd:80,phy:72,sht:78},
+  ita:{name:'이탈리아', primary:'#1e5aa8', secondary:'#ffffff', atk:82,def:85,mid:83,spd:78,phy:80,sht:81},
+  ger:{name:'독일',     primary:'#e8e8e8', secondary:'#1a1a1a', atk:84,def:82,mid:85,spd:80,phy:82,sht:83},
+  arg:{name:'아르헨티나',primary:'#6cace4', secondary:'#1c3f94', atk:90,def:83,mid:87,spd:84,phy:79,sht:89},
+  bra:{name:'브라질',   primary:'#ffcc29', secondary:'#009c3b', atk:89,def:80,mid:86,spd:88,phy:81,sht:87},
+  fra:{name:'프랑스',   primary:'#0055a4', secondary:'#ef4135', atk:90,def:84,mid:85,spd:89,phy:85,sht:88},
+  esp:{name:'스페인',   primary:'#c60b1e', secondary:'#ffcc00', atk:87,def:83,mid:90,spd:82,phy:76,sht:85},
+  eng:{name:'잉글랜드', primary:'#ffffff', secondary:'#1b458f', atk:87,def:82,mid:84,spd:86,phy:83,sht:85},
+  por:{name:'포르투갈', primary:'#c8102e', secondary:'#046a38', atk:88,def:81,mid:84,spd:85,phy:80,sht:87},
+  ned:{name:'네덜란드', primary:'#ff6c00', secondary:'#21468b', atk:84,def:82,mid:83,spd:83,phy:81,sht:82},
+  bel:{name:'벨기에',   primary:'#ed2939', secondary:'#000000', atk:83,def:80,mid:82,spd:81,phy:79,sht:81},
+  cro:{name:'크로아티아',primary:'#ff0000', secondary:'#ffffff', atk:80,def:78,mid:86,spd:76,phy:76,sht:79},
+  mar:{name:'모로코',   primary:'#c1272d', secondary:'#006233', atk:79,def:82,mid:79,spd:84,phy:78,sht:77},
+  uru:{name:'우루과이', primary:'#79b6e0', secondary:'#001489', atk:81,def:81,mid:79,spd:80,phy:82,sht:80},
+  // 클럽팀
+  mci:{name:'맨체스터 시티', primary:'#6cabdd', secondary:'#1c2c5b', atk:89,def:85,mid:90,spd:84,phy:81,sht:87},
+  rma:{name:'레알 마드리드', primary:'#ffffff', secondary:'#febe10', atk:90,def:84,mid:87,spd:87,phy:82,sht:89},
+  liv:{name:'리버풀',        primary:'#c8102e', secondary:'#f6ec1d', atk:87,def:83,mid:85,spd:86,phy:82,sht:86},
+  bay:{name:'바이에른 뮌헨', primary:'#dc052d', secondary:'#0066b2', atk:88,def:84,mid:86,spd:83,phy:83,sht:87},
+  bar:{name:'FC 바르셀로나', primary:'#004d98', secondary:'#a50044', atk:87,def:80,mid:88,spd:82,phy:76,sht:85},
+  psg:{name:'파리 생제르맹', primary:'#004170', secondary:'#da291c', atk:88,def:79,mid:84,spd:87,phy:78,sht:87},
+  mun:{name:'맨체스터 유나이티드', primary:'#da291c', secondary:'#000000', atk:82,def:78,mid:80,spd:82,phy:79,sht:81},
+  int:{name:'인터 밀란',     primary:'#0068a8', secondary:'#000000', atk:84,def:85,mid:84,spd:80,phy:82,sht:83},
+  ars:{name:'아스날',        primary:'#ef0107', secondary:'#023474', atk:85,def:82,mid:85,spd:83,phy:79,sht:83},
+  che:{name:'첼시',          primary:'#034694', secondary:'#ffffff', atk:82,def:79,mid:80,spd:82,phy:80,sht:81},
+  juv:{name:'유벤투스',      primary:'#000000', secondary:'#ffffff', atk:81,def:83,mid:81,spd:78,phy:80,sht:80},
+  atm:{name:'아틀레티코 마드리드', primary:'#cb3524', secondary:'#272e61', atk:80,def:86,mid:81,spd:79,phy:84,sht:79},
+  bvb:{name:'보루시아 도르트문트', primary:'#fde100', secondary:'#000000', atk:83,def:78,mid:81,spd:84,phy:78,sht:82},
+  nap:{name:'나폴리',        primary:'#12a0d7', secondary:'#ffffff', atk:82,def:80,mid:82,spd:81,phy:79,sht:81},
+  new:{name:'뉴캐슬',        primary:'#241f20', secondary:'#ffffff', atk:80,def:80,mid:79,spd:81,phy:82,sht:79},
+};
+
+function applyTemplate(side, key) {
+  if(!key) return;
+  const t = TEAM_TEMPLATES[key];
+  if(!t) return;
+  const pre = side==='a' ? '' : 'B';
+  const T = side.toUpperCase();
+
+  // 이름 반영 (기존 name-sync 리스너 재사용)
+  const nameInput = document.getElementById('team'+T+'Name');
+  nameInput.value = t.name;
+  nameInput.dispatchEvent(new Event('input'));
+
+  // 색상 반영
+  const c1 = document.getElementById('color'+T+'1'), c2 = document.getElementById('color'+T+'2');
+  if(c1) c1.value = t.primary;
+  if(c2) c2.value = t.secondary;
+  setColor(side,'p',t.primary);
+  setColor(side,'s',t.secondary);
+
+  // 능력치 반영
+  ['Atk','Def','Mid','Spd','Phy','Sht'].forEach(k=>{
+    const span = document.getElementById('v'+pre+k);
+    const range = document.getElementById('r'+pre+k);
+    const val = t[k.toLowerCase()];
+    if(span) span.textContent = val;
+    if(range) range.value = val;
+  });
+  updateRatings();
+}
+
+// ── Team rating (star score) ──
+// 단순 평균이 아니라 시뮬레이션 실제 승률 계산에 쓰이는 것과 동일한 가중치를 적용:
+// 공격 25% + 수비 20% + 중원 20% + 속도 15% + 피지컬 10% + 슈팅 10%
+const RATING_WEIGHTS = { atk:.25, def:.2, mid:.2, spd:.15, phy:.1, sht:.1 };
+function calcWeightedScore(st) {
+  return st.atk*RATING_WEIGHTS.atk + st.def*RATING_WEIGHTS.def + st.mid*RATING_WEIGHTS.mid +
+         st.spd*RATING_WEIGHTS.spd + st.phy*RATING_WEIGHTS.phy + st.sht*RATING_WEIGHTS.sht;
+}
+function calcStars(st) {
+  const weighted = calcWeightedScore(st); // 0~99
+  let stars = (weighted / 99) * 5;
+  stars = Math.round(stars * 2) / 2; // 0.5 단위로 반올림
+  return clamp(stars, 0.5, 5);
+}
+function renderStars(stars, fgId, numId) {
+  const fg = document.getElementById(fgId);
+  const num = document.getElementById(numId);
+  if (fg) fg.style.width = (stars / 5 * 100) + '%';
+  if (num) num.textContent = stars.toFixed(1);
+}
+function updateRatings() {
+  renderStars(calcStars(getSt('')), 'ratingFgA', 'ratingNumA');
+  renderStars(calcStars(getSt('B')), 'ratingFgB', 'ratingNumB');
+}
 
 // ── Badge ──
 function loadBadge(input, t) {
@@ -581,24 +777,41 @@ function runSimulation() {
   setTimeout(()=>{ simResult=simulate(); renderResult(simResult); renderTimeline(simResult); }, 1400);
 }
 
+// Poisson 분포 샘플링 (실제 축구 득점 분포에 가장 가까운 확률 모델)
+function poissonRandom(lambda) {
+  lambda = Math.max(0.02, lambda);
+  const L = Math.exp(-lambda);
+  let k = 0, p = 1;
+  do { k++; p *= Math.random(); } while (p > L && k < 12);
+  return k - 1;
+}
+
 function simulate() {
   const A=getSt(''), B=getSt('B');
   const nameA=document.getElementById('teamAName').value||'Home';
   const nameB=document.getElementById('teamBName').value||'Away';
   const ratA=A.atk*.25+A.def*.2+A.mid*.2+A.spd*.15+A.phy*.1+A.sht*.1;
   const ratB=B.atk*.25+B.def*.2+B.mid*.2+B.spd*.15+B.phy*.1+B.sht*.1;
-  const effA=ratA*1.05, effB=ratB;
+  const effA=ratA*1.05, effB=ratB; // 홈 어드밴티지 반영
   const mA=(A.mid+A.spd)/2, mB=(B.mid+B.spd)/2;
   const possA=Math.round(clamp((mA/(mA+mB))*100+r(-5,5),35,65)), possB=100-possA;
+
+  // ── 기대 득점(xG) 기반 스코어 산출: 실제 경기의 득점 분포(0~1점대가 가장 흔함)를 재현 ──
+  const AVG_XG = 1.35; // 상위권 리그/대표팀 경기 팀당 평균 득점 기준값
+  const gap = (effA - effB) / 100;
+  const xgA = AVG_XG * clamp(1 + gap*1.15, 0.22, 3.4);
+  const xgB = AVG_XG * clamp(1 - gap*1.05, 0.18, 3.2);
+  const goalsA = poissonRandom(xgA);
+  const goalsB = poissonRandom(xgB);
+
+  // ── 슈팅 수: 공격/중원 지표 기반, 실제 경기 평균(팀당 8~20개) 범위로 산출 ──
   const sfA=(A.atk+A.mid)/2/99, sfB=(B.atk+B.mid)/2/99;
-  const shotsA=ri(6,Math.round(6+sfA*14)), shotsB=ri(5,Math.round(5+sfB*12));
-  const onTargA=Math.max(1,Math.round(shotsA*clamp(A.sht/150+.2,.25,.65)));
-  const onTargB=Math.max(1,Math.round(shotsB*clamp(B.sht/150+.2,.25,.65)));
-  const convA=clamp((A.sht/100)*(A.atk/100)/(B.def/100)*.45*(1+(effA-effB)/200),.05,.65);
-  const convB=clamp((B.sht/100)*(B.atk/100)/(A.def/100)*.4,.05,.60);
-  let goalsA=0,goalsB=0;
-  for(let i=0;i<onTargA;i++) if(Math.random()<convA) goalsA++;
-  for(let i=0;i<onTargB;i++) if(Math.random()<convB) goalsB++;
+  const shotsA=ri(7,Math.round(9+sfA*11)), shotsB=ri(6,Math.round(8+sfB*10));
+  // 유효슈팅 비율은 슈팅 스탯에 비례(실제 유효슈팅 비율 30~50% 대 반영), 골 수보다는 항상 많거나 같게 보정
+  const otRatioA = clamp(0.30 + A.sht/99*0.22, 0.30, 0.55);
+  const otRatioB = clamp(0.30 + B.sht/99*0.22, 0.30, 0.55);
+  const onTargA=clamp(Math.max(goalsA, Math.round(shotsA*otRatioA)), goalsA, shotsA);
+  const onTargB=clamp(Math.max(goalsB, Math.round(shotsB*otRatioB)), goalsB, shotsB);
   const foulA=ri(8,18),foulB=ri(8,18);
   const cornA=ri(2,9),cornB=ri(2,9);
   const ycA=Math.min(foulA>14?ri(1,3):ri(0,2),3);
@@ -635,17 +848,12 @@ function simulate() {
 
   if(useETPK && goalsA===goalsB) {
     phase = 'et';
-    // 연장전: 피로도로 속도·체력 감소 반영, 골 확률 낮아짐
-    const fatigue = 0.72;
-    const etConvA = clamp(convA * fatigue * ((A.spd+A.phy)/200+0.5), 0.02, 0.35);
-    const etConvB = clamp(convB * fatigue * ((B.spd+B.phy)/200+0.5), 0.02, 0.35);
-    // 연장전 슈팅 수 감소
-    const etShotsA = ri(2, Math.max(3, Math.round(shotsA * 0.4)));
-    const etShotsB = ri(2, Math.max(3, Math.round(shotsB * 0.4)));
-    const etOnTargA = Math.max(0, Math.round(etShotsA * clamp(A.sht/150+.15,.15,.5)));
-    const etOnTargB = Math.max(0, Math.round(etShotsB * clamp(B.sht/150+.15,.15,.5)));
-    for(let i=0;i<etOnTargA;i++) if(Math.random()<etConvA) etGoalsA++;
-    for(let i=0;i<etOnTargB;i++) if(Math.random()<etConvB) etGoalsB++;
+    // 연장전(30분): 90분 대비 시간 비율 + 체력 저하(피로도)를 반영해 xG를 낮춤
+    const fatigue = 0.8;
+    const etXgA = xgA * (30/90) * fatigue;
+    const etXgB = xgB * (30/90) * fatigue;
+    etGoalsA = poissonRandom(etXgA);
+    etGoalsB = poissonRandom(etXgB);
 
     const etMinSet=new Set();
     for(let i=0;i<etGoalsA;i++){
@@ -664,15 +872,17 @@ function simulate() {
     if(etGoalsA===etGoalsB) {
       phase = 'pk';
       // PK 능력치: 슈팅, 피지컬, 속도 가중
-      const pkStrA = clamp((A.sht*.5 + A.phy*.3 + A.spd*.2) / 99, 0.3, 0.9);
-      const pkStrB = clamp((B.sht*.5 + B.phy*.3 + B.spd*.2) / 99, 0.3, 0.9);
+      const pkStrA = clamp((A.sht*.5 + A.phy*.3 + A.spd*.2) / 99, 0.35, 0.95);
+      const pkStrB = clamp((B.sht*.5 + B.phy*.3 + B.spd*.2) / 99, 0.35, 0.95);
       // GK 방어력: 수비 기반
-      const gkA = clamp(A.def / 99, 0.2, 0.75); // 상대 GK의 수비 = A팀 수비
-      const gkB = clamp(B.def / 99, 0.2, 0.75);
+      const gkA = clamp(A.def / 99, 0.25, 0.75); // 상대 GK의 수비 = A팀 수비
+      const gkB = clamp(B.def / 99, 0.25, 0.75);
 
-      // 각 PK 키커 성공 확률: 키커 강점 vs GK
-      const pkConvA = clamp(pkStrA - gkB * 0.35 + r(-0.05,0.05), 0.3, 0.95);
-      const pkConvB = clamp(pkStrB - gkA * 0.35 + r(-0.05,0.05), 0.3, 0.95);
+      // 각 PK 키커 성공 확률: 실제 프로 축구 PK 평균 성공률(약 75~80%)을 기준선으로 삼고
+      // 키커 스탯과 상대 GK 능력에 따라 소폭 가감
+      const PK_BASE = 0.78;
+      const pkConvA = clamp(PK_BASE + (pkStrA-0.65)*0.35 - (gkB-0.55)*0.18 + r(-0.04,0.04), 0.55, 0.95);
+      const pkConvB = clamp(PK_BASE + (pkStrB-0.65)*0.35 - (gkA-0.55)*0.18 + r(-0.04,0.04), 0.55, 0.95);
 
       const pkA=[], pkB=[];
       let pkScoreA=0, pkScoreB=0;
@@ -966,6 +1176,9 @@ document.getElementById('teamBName').addEventListener('input',e=>{
   document.getElementById('sbNameB').textContent=e.target.value;
   document.getElementById('ptLB').textContent=e.target.value.substring(0,3).toUpperCase();
 });
+
+// ── Initial rating render ──
+updateRatings();
 </script>
 </body>
 </html>
