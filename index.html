@@ -1485,6 +1485,7 @@ let liveDriftIntervalId = null;   // 선수 미세 움직임 갱신
 let liveBallAnimId = null;        // 공 이동 애니메이션 프레임 id (requestAnimationFrame)
 let liveBallLastTs = 0;
 let liveBallPath = [];            // 공이 순서대로 지나갈 경유 지점들 (경유 선수 포함)
+let liveBallPathIsAmbient = true; // 현재 경로가 자유 흐름(앰비언트)인지, 이벤트로 인한 반응 경로인지 구분
 let liveBallAmbientEnabled = true; // true면 목적지 도착 후 자동으로 다음 드리블 목적지 생성(PK 중에는 false)
 const LIVE_BALL_SPEED = 42;       // 초당 이동 속도 (피치 폭 대비 %)
 let liveAttackTimer = null;       // 공격 흐름(모멘텀) 전환 타이머
@@ -1630,6 +1631,13 @@ function startPlayPeriod(p) {
   liveEventsForPeriod = raw
     .map(ev => ({ ...ev, triggerMs: mapMinuteToMs(ev.min, p.key, livePeriodDurationMs) }))
     .sort((a,b) => a.triggerMs - b.triggerMs);
+  // 이벤트끼리 너무 붙어 있으면(거의 동시 발생) 상황과 안 맞게 로그가 한꺼번에 몰아치므로 최소 간격을 확보
+  const MIN_EVENT_GAP_MS = 900;
+  for (let i=1;i<liveEventsForPeriod.length;i++){
+    if (liveEventsForPeriod[i].triggerMs - liveEventsForPeriod[i-1].triggerMs < MIN_EVENT_GAP_MS) {
+      liveEventsForPeriod[i].triggerMs = liveEventsForPeriod[i-1].triggerMs + MIN_EVENT_GAP_MS;
+    }
+  }
   liveFiredIdx = 0;
   livePeriodStartTs = performance.now();
   clearInterval(livePlayIntervalId);
@@ -1655,10 +1663,11 @@ function liveTick() {
   }
   const elapsed = now - livePeriodStartTs;
   updateLiveClock(elapsed);
-  while (liveFiredIdx < liveEventsForPeriod.length && liveEventsForPeriod[liveFiredIdx].triggerMs <= elapsed) {
+  anticipateNextEvent(elapsed);
+  // 한 틱에는 이벤트를 하나만 처리해, 로그가 몰아서 뜨지 않고 순서대로 자연스럽게 나오게 함
+  if (liveFiredIdx < liveEventsForPeriod.length && liveEventsForPeriod[liveFiredIdx].triggerMs <= elapsed) {
     fireLiveEvent(liveEventsForPeriod[liveFiredIdx]);
     liveFiredIdx++;
-    if (liveIsPaused) break; // 이번에 발생한 이벤트가 중단을 유발했다면 다음 이벤트는 재개 후 처리
   }
   if (!liveIsPaused && elapsed >= livePeriodDurationMs) {
     clearInterval(livePlayIntervalId);
@@ -1847,6 +1856,7 @@ function renderPitchPlayers() {
   LIVE_BALL_EL = ball;
   liveBallPos = { x:50, y:50 };
   liveBallPath = [];
+  liveBallPathIsAmbient = true;
   liveBallAmbientEnabled = true;
   liveAttackSide = 'a';
 }
@@ -1860,6 +1870,21 @@ function scheduleMomentumSwitch() {
     liveAttackSide = Math.random() < probA ? 'a' : 'b';
     scheduleMomentumSwitch();
   }, delay);
+}
+
+// 다음에 발생할 이벤트가 임박하면(약 2.2초 전부터) 그 팀 쪽으로 공격 흐름을 미리 맞춰서,
+// 로그가 뜨는 순간 화면 속 상황(공의 흐름·선수 라인 위치)과 자연스럽게 맞아떨어지도록 함
+const MOMENTUM_LOOKAHEAD_MS = 2200;
+function anticipateNextEvent(elapsed) {
+  const next = liveEventsForPeriod[liveFiredIdx];
+  if (!next) return;
+  const until = next.triggerMs - elapsed;
+  if (until <= MOMENTUM_LOOKAHEAD_MS && until >= -200 && liveAttackSide !== next.team) {
+    liveAttackSide = next.team;
+    scheduleMomentumSwitch(); // 다음 무작위 전환 타이밍도 새로 리셋
+    // 자유 흐름(앰비언트) 중이었다면 즉시 새 흐름 방향으로 다시 이동하게 함
+    if (liveBallPathIsAmbient) liveBallPath = [];
+  }
 }
 
 // 선수들의 미세한 움직임: 매 틱마다 작은 랜덤워크 스텝을 누적해 끊김 없이 계속 흐르듯 이동시키고,
@@ -1915,6 +1940,7 @@ function setBallDestination(finalX, finalY, side) {
   const s = side || liveAttackSide;
   // 이벤트로 인한 위치 이동은 약간의 드리블만 거쳐 신속하게 반응하도록 함
   liveBallPath = buildDribblePath(s, { x: finalX, y: finalY }, ri(0, 1));
+  liveBallPathIsAmbient = false;
 }
 
 // 앰비언트(자유 흐름) 상태에서 다음 목적지를 정함: 대체로 드리블/패스, 가끔은 슈팅을 시도
@@ -1935,6 +1961,7 @@ function generateAmbientBallPath() {
     const ty = r(15, 85);
     liveBallPath = buildDribblePath(side, { x: tx, y: ty });
   }
+  liveBallPathIsAmbient = true;
 }
 
 // 공을 매 프레임(requestAnimationFrame)마다 실시간으로 보간 이동시켜 순간이동 없이 부드럽게 흐르게 함.
