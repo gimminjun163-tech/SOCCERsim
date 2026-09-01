@@ -1499,7 +1499,15 @@ let livePeriodNominalMs = 0;      // 정규 진행 시간(추가시간 제외) -
 let liveIsPaused = false;         // 오프사이드/코너/골킥/반칙 등으로 경기가 잠시 중단된 상태
 let livePauseFrozenElapsedMs = 0; // 중단 중 고정해 둘 경과 시간값
 let liveStoppageTimeout = null;
-const STOPPAGE_PAUSE_MS = { offside:1800, corner:1500, goalkick:1200, freekick:2200, yellow:3000, red:4000 };
+let liveGoalKickoffTimer = null;
+// 중단 시간은 절대값이 아니라 사용자가 설정한 하프 길이(liveRealHalfMs)에 비례하게 계산.
+// 이렇게 하면 배속을 빠르게/느리게 설정해도 중단 시간이 전체 진행 시간을 과도하게 늘리지 않음
+const STOPPAGE_PAUSE_FRACTION = { offside:0.018, corner:0.015, goalkick:0.012, freekick:0.022, yellow:0.03, red:0.04 };
+function getStoppagePauseMs(type) {
+  const frac = STOPPAGE_PAUSE_FRACTION[type];
+  if (!frac) return 0;
+  return Math.max(350, liveRealHalfMs * frac);
+}
 const STOPPAGE_LABEL = { offside:'오프사이드 확인 중', corner:'코너킥 준비 중', goalkick:'골킥 준비 중', freekick:'프리킥 준비 중', yellow:'옐로카드 판정 중', red:'레드카드 판정 중' };
 let LIVE_SLOTS = { a:[], b:[] };
 let LIVE_BALL_EL = null;
@@ -1571,6 +1579,7 @@ function closeLiveView() {
   clearTimeout(liveAttackTimer);
   clearTimeout(livePkTimer);
   clearTimeout(liveStoppageTimeout);
+  clearTimeout(liveGoalKickoffTimer);
   liveIsPaused = false;
   hideStoppageBanner();
   document.getElementById('liveOverlay').style.display = 'none';
@@ -1626,16 +1635,25 @@ function startPlayPeriod(p) {
   livePeriodClockRange = p.minRange;
   liveIsPaused = false;
   clearTimeout(liveStoppageTimeout);
+  clearTimeout(liveGoalKickoffTimer);
   hideStoppageBanner();
   const raw = eventsForPeriod(p.key);
   liveEventsForPeriod = raw
     .map(ev => ({ ...ev, triggerMs: mapMinuteToMs(ev.min, p.key, livePeriodDurationMs) }))
     .sort((a,b) => a.triggerMs - b.triggerMs);
   // 이벤트끼리 너무 붙어 있으면(거의 동시 발생) 상황과 안 맞게 로그가 한꺼번에 몰아치므로 최소 간격을 확보
-  const MIN_EVENT_GAP_MS = 900;
+  const MIN_EVENT_GAP_MS = clamp(livePeriodDurationMs * 0.01, 150, 900);
   for (let i=1;i<liveEventsForPeriod.length;i++){
     if (liveEventsForPeriod[i].triggerMs - liveEventsForPeriod[i-1].triggerMs < MIN_EVENT_GAP_MS) {
       liveEventsForPeriod[i].triggerMs = liveEventsForPeriod[i-1].triggerMs + MIN_EVENT_GAP_MS;
+    }
+  }
+  // 위 간격 확보로 마지막 이벤트가 정규 진행 시간을 넘어갈 수 있으므로,
+  // 골을 포함한 모든 이벤트가 빠짐없이 발생하도록 필요한 만큼 진행 시간을 늘려줌(득점 누락/로그 불일치 방지)
+  if (liveEventsForPeriod.length) {
+    const lastTrig = liveEventsForPeriod[liveEventsForPeriod.length - 1].triggerMs;
+    if (lastTrig + 400 > livePeriodDurationMs) {
+      livePeriodDurationMs = lastTrig + 400;
     }
   }
   liveFiredIdx = 0;
@@ -1669,12 +1687,13 @@ function liveTick() {
     fireLiveEvent(liveEventsForPeriod[liveFiredIdx]);
     liveFiredIdx++;
   }
-  if (!liveIsPaused && elapsed >= livePeriodDurationMs) {
+  if (!liveIsPaused && elapsed >= livePeriodDurationMs && liveFiredIdx >= liveEventsForPeriod.length) {
     clearInterval(livePlayIntervalId);
     clearInterval(liveDriftIntervalId);
     cancelAnimationFrame(liveBallAnimId);
     clearTimeout(liveAttackTimer);
     clearTimeout(liveStoppageTimeout);
+  clearTimeout(liveGoalKickoffTimer);
     goToNextLivePeriod();
   }
 }
@@ -1706,6 +1725,7 @@ function triggerStoppage(type, pauseMs) {
   livePeriodDurationMs += pauseMs; // 중단된 시간만큼 추가시간 부여
   showStoppageBanner(type);
   clearTimeout(liveStoppageTimeout);
+  clearTimeout(liveGoalKickoffTimer);
   liveStoppageTimeout = setTimeout(() => {
     liveIsPaused = false;
     hideStoppageBanner();
@@ -1737,38 +1757,83 @@ function fireLiveEvent(ev) {
   row.innerHTML = `<span style="color:${col}">${ev.min}'</span> ${TI[ev.type]||''} ${TL[ev.type]||''} — ${ev.player}${asst}`;
   log.prepend(row);
   moveBallForEvent(ev);
-  if (STOPPAGE_PAUSE_MS[ev.type]) {
-    triggerStoppage(ev.type, STOPPAGE_PAUSE_MS[ev.type]);
+  const pauseMs = getStoppagePauseMs(ev.type);
+  if (pauseMs) {
+    triggerStoppage(ev.type, pauseMs);
   }
 }
 
-// 로그에 찍힌 이벤트 성격에 맞춰 공 위치를 실제 상황처럼 이동 (순간이동 없이 경유 지점을 거쳐 부드럽게 이동)
+// 이벤트 이후 실제로 공을 소유(재개)하는 팀 계산.
+// 코너킥/골킥/프리킥은 그 이벤트의 team이 그대로 재개하지만,
+// 골(상대팀 킥오프) / 오프사이드·카드(반칙을 당한 상대팀의 프리킥)는 상대팀으로 넘어감
+function restartTeamFor(ev) {
+  const opp = ev.team === 'a' ? 'b' : 'a';
+  if (ev.type === 'goal' || ev.type === 'offside' || ev.type === 'yellow' || ev.type === 'red') return opp;
+  return ev.team;
+}
+
+// 로그에 찍힌 이벤트 성격에 맞춰 공을 실제 세트피스 상황처럼 이동시킴.
+// 중단(오프사이드/코너/골킥/프리킥/카드) 상황은 휘슬이 불리는 순간이므로 공을 즉시 해당 지점으로 반영해
+// 로그·중단 배너·공의 위치가 항상 서로 일치하도록 하고, 재개 시에는 올바른 팀이 이어받아 진행하게 함
 function moveBallForEvent(ev) {
   if (!LIVE_BALL_EL) return;
-  let x, y;
+  const restartSide = restartTeamFor(ev);
+
   if (ev.type === 'goal') {
-    // 골 넣은 팀이 상대 골문 안으로 슛
-    x = ev.team === 'a' ? 97 : 3; y = 50;
-  } else if (ev.type === 'corner') {
-    // 코너 깃발 위치(공격 팀 쪽 엔드라인 모서리)
+    // 골 넣은 팀이 상대 골문 안으로 슛 → 짧은 세리머니 후 센터서클에서 실점팀이 킥오프로 재개
+    const netX = ev.team === 'a' ? 97 : 3;
+    liveAttackSide = ev.team;
+    liveBallPath = [
+      { x: netX, y: 50, holdMs: 900 },
+      { x: 50, y: 50, holdMs: 350 }
+    ];
+    liveBallPathIsAmbient = false;
+    // 킥오프를 실제로 갖는 팀(실점팀)으로 흐름 전환은 공이 센터서클에 도착하는 시점에 맞춰지도록 예약
+    clearTimeout(liveGoalKickoffTimer);
+    liveGoalKickoffTimer = setTimeout(() => { liveAttackSide = restartSide; scheduleMomentumSwitch(); }, 900 + 350 + 300);
+    return;
+  }
+
+  let x, y, contX, contY;
+  if (ev.type === 'corner') {
+    // 코너 깃발 위치(공격 팀 쪽 엔드라인 모서리) → 박스 안으로 크로스
     x = ev.team === 'a' ? 96 : 4; y = Math.random() < 0.5 ? 4 : 96;
+    contX = ev.team === 'a' ? r(80, 90) : r(10, 20);
+    contY = r(35, 65);
   } else if (ev.type === 'goalkick') {
-    // 자기 팀 골 에어리어에서 골킥
+    // 자기 팀 골 에어리어에서 골킥 → 중원 쪽으로 길게 걷어냄
     x = ev.team === 'a' ? 8 : 92; y = r(42, 58);
+    contX = ev.team === 'a' ? r(38, 58) : r(42, 62);
+    contY = r(20, 80);
   } else if (ev.type === 'freekick') {
+    // 파울 지점에서 프리킥 → 짧게 이어감
     x = ev.team === 'a' ? r(55, 82) : r(18, 45); y = r(15, 85);
+    contX = clamp(x + (ev.team === 'a' ? 10 : -10), 3, 97);
+    contY = clamp(y + r(-10, 10), 5, 95);
   } else if (ev.type === 'offside') {
+    // 오프사이드 지점에서 정지 → 상대팀의 간접 프리킥으로 재개
     x = ev.team === 'a' ? r(68, 88) : r(12, 32); y = r(20, 80);
+    contX = clamp(x + (restartSide === 'a' ? 12 : -12), 3, 97);
+    contY = clamp(y + r(-10, 10), 5, 95);
   } else if (ev.type === 'yellow' || ev.type === 'red') {
+    // 반칙 지점에서 정지 → 상대팀의 프리킥으로 재개
     x = r(25, 75); y = r(20, 80);
+    contX = clamp(x + (restartSide === 'a' ? 12 : -12), 3, 97);
+    contY = clamp(y + r(-10, 10), 5, 95);
   } else {
     return;
   }
-  // 해당 팀이 상황을 주도하는 흐름으로 전환하고, 그 흐름에 맞는 선수들을 경유해 공을 보냄
-  liveAttackSide = ev.team;
+
+  // 휘슬이 불리는 지점이므로 공을 즉시 그 위치로 반영(중단 배너·로그와 완전히 일치시킴)
+  liveBallPos = { x, y };
+  LIVE_BALL_EL.style.left = x + '%';
+  LIVE_BALL_EL.style.top = y + '%';
+  liveBallPath = [{ x: contX, y: contY }];
+  liveBallPathIsAmbient = false;
+  liveAttackSide = restartSide;
   scheduleMomentumSwitch();
-  setBallDestination(x, y, ev.team);
 }
+
 
 function startPKPlayback() {
   document.getElementById('livePeriodLabel').textContent = '승부차기';
@@ -1994,10 +2059,10 @@ function ballAnimationLoop(ts) {
     const step = speed * dt;
     if (dist <= step || dist < 0.4) {
       liveBallPos = { x: targetX, y: targetY };
-      if (wp.followSlot) {
-        // 경유 선수 지점에 도달 - 잠시 그 선수를 따라 드리블하듯 머무름
+      if (wp.holdMs) {
+        // 이 지점(경유 선수를 따라가는 드리블이거나, 세트피스로 잠시 멈춰야 하는 지점)에서 잠시 머무름
         if (!wp._holdStart) wp._holdStart = ts;
-        if (ts - wp._holdStart >= (wp.holdMs || 0)) liveBallPath.shift();
+        if (ts - wp._holdStart >= wp.holdMs) liveBallPath.shift();
       } else {
         liveBallPath.shift();
       }
