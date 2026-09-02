@@ -566,6 +566,7 @@
           <div class="legend-item"><div class="ldot" style="background:var(--freekick)"></div>프리킥</div>
           <div class="legend-item"><div class="ldot" style="background:var(--corner)"></div>코너</div>
           <div class="legend-item"><div class="ldot" style="background:#9e9e9e"></div>골킥</div>
+          <div class="legend-item"><div class="ldot" style="background:#7e57c2"></div>스로인</div>
         </div>
       </div>
       <div class="pitch-timeline" id="pitchTimeline">
@@ -1019,12 +1020,18 @@ function simulate() {
   const onTargA=clamp(Math.max(goalsA, Math.round(shotsA*otRatioA)), goalsA, shotsA);
   const onTargB=clamp(Math.max(goalsB, Math.round(shotsB*otRatioB)), goalsB, shotsB);
   const foulA=ri(8,18),foulB=ri(8,18);
-  const cornA=ri(2,9),cornB=ri(2,9);
+  // 세트피스 발생 빈도를 팀 능력치와 연동: 공격이 강할수록 코너킥·오프사이드가, 상대 공격이 강할수록 골킥이 늘어남
+  function statCount(base, spread, rating0to99) {
+    return clamp(Math.round(base + spread*(rating0to99/99) + r(-1,1)), 0, 99);
+  }
+  const cornA=statCount(2, 7, A.atk*0.5+A.mid*0.5), cornB=statCount(2, 7, B.atk*0.5+B.mid*0.5);
   const ycA=Math.min(foulA>14?ri(1,3):ri(0,2),3);
   const ycB=Math.min(foulB>14?ri(1,3):ri(0,2),3);
   const rcA=ycA>=3&&Math.random()<.2?1:0;
   const rcB=ycB>=3&&Math.random()<.2?1:0;
-  const offA=ri(1,4),offB=ri(1,4);
+  const offA=statCount(0, 4, A.atk*0.5+A.spd*0.5), offB=statCount(0, 4, B.atk*0.5+B.spd*0.5);
+  const goalkickA=statCount(2, 6, B.atk*0.5+B.sht*0.5), goalkickB=statCount(2, 6, A.atk*0.5+A.sht*0.5);
+  const throwinA=statCount(4, 6, A.spd), throwinB=statCount(4, 6, B.spd);
   const events=[];
   function uMin(lo,hi,s){let m,t=0;do{m=ri(lo,hi);t++;}while(s.has(m)&&t<30);s.add(m);return m;}
   const GT=['오른발 슈팅','왼발 슈팅','헤딩','패널티킥','프리킥 직접','발리슛'];
@@ -1046,9 +1053,11 @@ function simulate() {
   for(let i=0;i<offA;i++) events.push({min:uMin(2,90,oS),team:'a',type:'offside',player:rn(),detail:'오프사이드',period:'normal'});
   for(let i=0;i<offB;i++) events.push({min:uMin(2,90,oS),team:'b',type:'offside',player:rn(),detail:'오프사이드',period:'normal'});
   const gkS=new Set();
-  const goalkickA=ri(3,7), goalkickB=ri(3,7);
   for(let i=0;i<goalkickA;i++) events.push({min:uMin(2,90,gkS),team:'a',type:'goalkick',player:rn(),detail:'골킥',period:'normal'});
   for(let i=0;i<goalkickB;i++) events.push({min:uMin(2,90,gkS),team:'b',type:'goalkick',player:rn(),detail:'골킥',period:'normal'});
+  const tiS=new Set();
+  for(let i=0;i<throwinA;i++) events.push({min:uMin(2,90,tiS),team:'a',type:'throwin',player:rn(),detail:'스로인',period:'normal'});
+  for(let i=0;i<throwinB;i++) events.push({min:uMin(2,90,tiS),team:'b',type:'throwin',player:rn(),detail:'스로인',period:'normal'});
   events.sort((a,b)=>a.min-b.min);
 
   // ── 연장전 (ET) ──
@@ -1258,13 +1267,13 @@ function renderResult(d) {
 }
 
 // ── Render timeline ──
-const TI={goal:'⚽',yellow:'🟨',red:'🟥',freekick:'🌀',corner:'🔵',offside:'🚩',goalkick:'🥅'};
-const TL={goal:'골',yellow:'옐로카드',red:'레드카드',freekick:'프리킥',corner:'코너킥',offside:'오프사이드',goalkick:'골킥'};
-const DC={goal:null,yellow:'var(--yellow-card)',red:'var(--red-card)',freekick:'var(--freekick)',corner:'var(--corner)',goalkick:'#9e9e9e'};
+const TI={goal:'⚽',yellow:'🟨',red:'🟥',freekick:'🌀',corner:'🔵',offside:'🚩',goalkick:'🥅',throwin:'🤾'};
+const TL={goal:'골',yellow:'옐로카드',red:'레드카드',freekick:'프리킥',corner:'코너킥',offside:'오프사이드',goalkick:'골킥',throwin:'스로인'};
+const DC={goal:null,yellow:'var(--yellow-card)',red:'var(--red-card)',freekick:'var(--freekick)',corner:'var(--corner)',goalkick:'#9e9e9e',throwin:'#7e57c2'};
 
 function renderTimeline(d) {
-  const vis = showDetail?['goal','yellow','red','freekick','corner','offside','goalkick']:['goal'];
-  const dots = showDetail?['goal','yellow','red','freekick','corner','goalkick']:['goal'];
+  const vis = showDetail?['goal','yellow','red','freekick','corner','offside','goalkick','throwin']:['goal'];
+  const dots = showDetail?['goal','yellow','red','freekick','corner','goalkick','throwin']:['goal'];
   const pitch=document.getElementById('pitchTimeline');
   pitch.querySelectorAll('.event-dot,.ptbar').forEach(e=>e.remove());
   const bar=document.createElement('div');
@@ -1502,7 +1511,7 @@ let liveStoppageTimeout = null;
 let liveGoalKickoffTimer = null;
 // 중단 시간은 절대값이 아니라 사용자가 설정한 하프 길이(liveRealHalfMs)에 비례하게 계산.
 // 이렇게 하면 배속을 빠르게/느리게 설정해도 중단 시간이 전체 진행 시간을 과도하게 늘리지 않음
-const STOPPAGE_PAUSE_FRACTION = { offside:0.018, corner:0.015, goalkick:0.012, freekick:0.022, yellow:0.03, red:0.04 };
+const STOPPAGE_PAUSE_FRACTION = { offside:0.018, corner:0.015, goalkick:0.012, freekick:0.022, yellow:0.03, red:0.04, throwin:0.009 };
 function getStoppagePauseMs(type) {
   const frac = STOPPAGE_PAUSE_FRACTION[type];
   if (!frac) return 0;
@@ -1820,6 +1829,11 @@ function moveBallForEvent(ev) {
     x = r(25, 75); y = r(20, 80);
     contX = clamp(x + (restartSide === 'a' ? 12 : -12), 3, 97);
     contY = clamp(y + r(-10, 10), 5, 95);
+  } else if (ev.type === 'throwin') {
+    // 터치라인 밖으로 나가 스로인 → 안쪽으로 짧게 던져 넣음
+    x = r(15, 85); y = Math.random() < 0.5 ? 2 : 98;
+    contX = clamp(x + r(-6, 6), 5, 95);
+    contY = y < 50 ? clamp(y + r(10, 20), 5, 95) : clamp(y - r(10, 20), 5, 95);
   } else {
     return;
   }
@@ -1953,12 +1967,21 @@ function anticipateNextEvent(elapsed) {
 }
 
 // 선수들의 미세한 움직임: 매 틱마다 작은 랜덤워크 스텝을 누적해 끊김 없이 계속 흐르듯 이동시키고,
-// 현재 공격 흐름에 따라 팀 라인 전체가 앞/뒤로 살짝 밀리고 당겨지도록 함
+// 현재 공격 흐름 + 팀 능력치(공격력 vs 상대 수비력)에 따라 팀 라인 전체가 앞/뒤로 밀리고 당겨지도록 함
+function attackPushBias(side, isAttacking) {
+  const A = getSt(''), B = getSt('B');
+  const mine = side === 'a' ? A : B;
+  const theirs = side === 'a' ? B : A;
+  const gap = (mine.atk - theirs.def) / 99; // 상대적 공격 우위(-1~1 근사)
+  if (isAttacking) return clamp(7 + gap*7, 3, 14);
+  return clamp(-(4 + Math.max(0, -gap)*4), -11, -2);
+}
 function driftPlayers() {
   if (liveIsPaused) return; // 경기 중단 중에는 선수도 멈춤
   ['a','b'].forEach(side => {
     const fwd = side === 'a' ? 1 : -1;
-    const attackBias = (liveAttackSide === side) ? 7 : -4;
+    const isAttacking = liveAttackSide === side;
+    const attackBias = attackPushBias(side, isAttacking);
     LIVE_SLOTS[side].forEach(slot => {
       if (slot.pos === 'GK') {
         // 골키퍼는 공의 좌우 위치에 맞춰 살짝만 반응, 골문 근처에서 크게 벗어나지 않음
@@ -1985,16 +2008,26 @@ function driftPlayers() {
 // 공의 흐름: 현재 공격 흐름 쪽 진영으로 자연스럽게 드리블/패스하듯 이동
 const LIVE_SHOT_SPEED = 95; // 슈팅 시도 시의 빠른 속도(일반 드리블/패스보다 훨씬 빠름)
 
+// 팀의 볼 소유·전개 능력(중원 50% + 속도 30% + 슈팅 20%)에 따라 드리블 유지 시간을 조정.
+// 능력치가 높을수록 더 침착하게 오래 소유하며 전개함
+function possessionSkillFor(side) {
+  const st = side === 'a' ? getSt('') : getSt('B');
+  return clamp((st.mid*0.5 + st.spd*0.3 + st.sht*0.2) / 99, 0, 1);
+}
+
 // 공이 지나갈 경로 생성: 근처 아군 선수를 1~2명 "경유"하도록 웨이포인트를 만듦.
 // 경유 지점에는 followSlot을 지정해, 그 선수의 실시간 위치를 계속 따라가며(=드리블) 잠시 머물게 함
 function buildDribblePath(side, finalWaypoint, numDribbles) {
   const path = [];
   const teamSlots = LIVE_SLOTS[side] || [];
   const n = numDribbles == null ? ri(1, 2) : numDribbles;
+  const skill = possessionSkillFor(side);
+  const holdMin = Math.round(220 + skill*160);  // 220~380ms
+  const holdMax = Math.round(420 + skill*380);  // 420~800ms
   for (let i = 0; i < n; i++) {
     if (teamSlots.length) {
       const randSlot = teamSlots[ri(0, teamSlots.length - 1)];
-      path.push({ followSlot: randSlot, holdMs: ri(280, 620) });
+      path.push({ followSlot: randSlot, holdMs: ri(holdMin, holdMax) });
     }
   }
   path.push(finalWaypoint);
@@ -2008,10 +2041,20 @@ function setBallDestination(finalX, finalY, side) {
   liveBallPathIsAmbient = false;
 }
 
-// 앰비언트(자유 흐름) 상태에서 다음 목적지를 정함: 대체로 드리블/패스, 가끔은 슈팅을 시도
+// 공격 팀의 공격력·슈팅과 상대 수비력·골키퍼 능력을 반영해 슈팅 시도 확률을 산출
+function shotProbabilityFor(side) {
+  const mine = side === 'a' ? getSt('') : getSt('B');
+  const theirs = side === 'a' ? getSt('B') : getSt('');
+  const attackPower = (mine.atk*0.55 + mine.sht*0.45) / 99;
+  const oppDefense = (theirs.def*0.6 + theirs.gk*0.4) / 99;
+  const rating = clamp(attackPower - oppDefense*0.35, 0, 1);
+  return clamp(0.08 + rating*0.42, 0.08, 0.5);
+}
+
+// 앰비언트(자유 흐름) 상태에서 다음 목적지를 정함: 대체로 드리블/패스, 팀 경기력에 따른 확률로 슈팅을 시도
 function generateAmbientBallPath() {
   const side = liveAttackSide;
-  const tryShoot = Math.random() < 0.2;
+  const tryShoot = Math.random() < shotProbabilityFor(side);
   if (tryShoot) {
     // 상대 골문 쪽으로 빠르게 슈팅을 시도한 뒤(막히거나 빗나가서) 다시 중원으로 튕겨나옴
     const goalX = side === 'a' ? 95 : 5;
